@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>开发工作台 · 控制台</title>
+    <link rel="stylesheet" href="/dev-dashboard.css?v=dev-dashboard-034" />
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="dashboard-rail" aria-label="开发控制台导航">
+        <a class="dashboard-brand" href="/dashboard.html">
+          <span class="brand-mark">P</span>
+          <span>
+            <strong>开发工作台</strong>
+            <small>控制台</small>
+          </span>
+        </a>
+        <nav class="workspace-nav" aria-label="工作台视图">
+          <a class="active" href="/dashboard.html">开发控制台</a>
+          <a href="/dev-wiki.html">项目 Wiki</a>
+        </nav>
+        <nav class="rail-nav" aria-label="任务导航">
+          <section class="rail-section" aria-label="任务总线">
+            <button class="rail-tab rail-root-tab" type="button" data-view="bus">
+              <span data-icon="database"></span>
+              任务总线
+            </button>
+            <button class="rail-tab rail-root-tab" type="button" data-view="git">
+              <span data-icon="git"></span>
+              Git 状态
+            </button>
+          </section>
+          <section class="rail-section rail-plan-section" aria-label="当前规划">
+            <button class="rail-group-title" type="button" data-toggle-plan aria-expanded="true">
+              <span data-icon="target"></span>
+              当前规划
+              <span class="rail-toggle-chevron" data-icon="chevron"></span>
+            </button>
+            <div class="rail-subnav" data-plan-subnav>
+              <button class="rail-tab is-active" type="button" data-filter="all">
+                <span data-icon="layout"></span>
+                全部
+              </button>
+              <button class="rail-tab" type="button" data-filter="main">
+                <span data-icon="line"></span>
+                主线
+              </button>
+              <button class="rail-tab" type="button" data-filter="side">
+                <span data-icon="branch"></span>
+                支线
+              </button>
+              <button class="rail-tab" type="button" data-filter="feature">
+                <span data-icon="box"></span>
+                功能
+              </button>
+            </div>
+          </section>
+        </nav>
+        <section class="rail-card">
+          <span data-icon="database"></span>
+          <strong>数据来源</strong>
+          <small>项目记忆、Wiki 索引、任务编号、代码说明</small>
+        </section>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div>
+            <p class="eyebrow">Project Control Room</p>
+            <h1>AI 辅助开发进度</h1>
+          </div>
+          <div class="header-actions">
+            <label class="search-box">
+              <span data-icon="search"></span>
+              <input id="searchInput" type="search" placeholder="搜索 T-094、PostgreSQL、会话..." />
+            </label>
+            <a class="ghost-link" href="/dev-wiki.html">打开 Wiki</a>
+          </div>
+        </header>
+
+        <!-- DEC-2026-05-038: 多 worktree 并行 task 线 tab 切换栏；隐藏当只有 1 条 track 时退化为单 tab。 -->
+        <section id="multiTrackTabs" class="multi-track-tabs" aria-label="并行开发任务线切换"></section>
+
+        <section id="currentExecutionPanel" class="current-execution-panel" aria-label="当前正在开发的任务"></section>
+
+        <section id="gitStatusPanel" class="git-status-panel" aria-label="代码状态"></section>
+
+        <section id="nextSuggestionsPanel" class="next-suggestions-panel" aria-label="下一步候选任务"></section>
+
+        <section id="commandPanel" class="command-panel" aria-label="开发指令生成器"></section>
+
+        <section id="summaryGrid" class="summary-grid" aria-label="开发进度摘要"></section>
+
+        <section id="allTaskBusPanel" class="all-task-bus-panel" aria-label="全部任务总线"></section>
+
+        <section class="workspace">
+          <section class="panel large-panel">
+            <div class="panel-head">
+              <div>
+                <p id="laneMeta" class="eyebrow">正在读取</p>
+                <h2>任务地图</h2>
+              </div>
+              <div id="freshness" class="freshness"></div>
+            </div>
+            <div id="laneGrid" class="lane-grid"></div>
+          </section>
+
+          <aside class="panel detail-panel">
+            <div id="detailContent" class="detail-content"></div>
+          </aside>
+        </section>
+
+        <section class="panel model-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Task Data Model</p>
+              <h2>任务结构</h2>
+            </div>
+          </div>
+          <div id="modelGrid" class="model-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/dev-dashboard.js?v=dev-dashboard-034" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>开发工作台 · Wiki</title>
+    <link rel="stylesheet" href="/dev-wiki.css?v=dev-wiki-001" />
+  </head>
+  <body>
+    <div class="wiki-shell">
+      <aside class="wiki-rail" aria-label="Wiki 分类">
+        <a class="wiki-brand" href="/dev-wiki.html">
+          <span class="brand-mark">P</span>
+          <span>
+            <strong>开发工作台</strong>
+            <small>Wiki 子功能</small>
+          </span>
+        </a>
+        <nav class="view-nav" aria-label="工作台视图">
+          <a href="/dashboard.html">开发控制台</a>
+          <a class="active" href="/dev-wiki.html">项目 Wiki</a>
+        </nav>
+        <nav id="categoryNav" class="category-nav"></nav>
+        <section class="rail-note">
+          <strong>来源优先</strong>
+          <span>这里展示的是项目记忆和开发文档索引，源文件仍是最终依据。</span>
+        </section>
+      </aside>
+
+      <main class="wiki-main">
+        <header class="wiki-topbar">
+          <div>
+            <p class="eyebrow">Project Development Wiki</p>
+            <h1>项目开发知识库</h1>
+          </div>
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="searchInput" type="search" placeholder="搜索任务、决策、代码说明、T-067..." autocomplete="off" />
+          </label>
+        </header>
+
+        <section id="statsStrip" class="stats-strip" aria-label="Wiki 统计"></section>
+
+        <section class="workspace">
+          <section class="result-column" aria-label="文档列表">
+            <div class="section-head">
+              <div>
+                <p id="resultMeta" class="eyebrow">正在读取</p>
+                <h2 id="resultTitle">全部文档</h2>
+              </div>
+              <button id="resetButton" class="icon-text-button" type="button">重置</button>
+            </div>
+            <div id="resultList" class="result-list"></div>
+          </section>
+
+          <aside class="detail-panel" aria-label="文档详情">
+            <div id="detailContent" class="detail-content"></div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script src="/dev-wiki.js?v=dev-wiki-001" type="module"></script>
+  </body>
+</html>

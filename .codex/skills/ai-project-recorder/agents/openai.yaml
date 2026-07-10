@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Project Recorder"
+  short_description: "Record AI-assisted development progress."
+  default_prompt: "Use this skill to maintain project memory from project-dev.config.json or the default 项目记忆 structure, recording tasks, code changes, tests, decisions, and lessons with traceable archive files."

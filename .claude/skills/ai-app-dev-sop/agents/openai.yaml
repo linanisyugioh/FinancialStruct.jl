@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI App Dev SOP"
+  short_description: "Guide AI app development by stage."
+  default_prompt: "Use this skill to decide the current development stage, recommend the next step, update project memory, and keep the app development SOP current."

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "金融结构体库",
+    "slug": "financial-struct-jl",
+    "language": "zh-CN"
+  },
+  "memory": {
+    "root": "project-memory",
+    "tables": {
+      "overview": "00_项目总览.md",
+      "discussions": "01_讨论记录总表.md",
+      "requirements": "02_需求池总表.md",
+      "decisions": "03_决策日志总表.md",
+      "changes": "04_变更记录总表.md",
+      "tasks": "05_开发任务总表.md",
+      "codeNotes": "06_代码变更说明总表.md",
+      "tests": "07_测试问题总表.md",
+      "releases": "08_版本发布记录.md",
+      "retrospectives": "09_阶段复盘总表.md",
+      "lessons": "10_经验沉淀库.md",
+      "devJournal": "11_开发纪实总表.md"
+    },
+    "archives": {
+      "discussions": "讨论记录",
+      "requirements": "需求分析",
+      "decisions": "决策记录",
+      "changes": "需求变更",
+      "tasks": "开发任务",
+      "codeNotes": "代码说明",
+      "tests": "测试记录",
+      "retrospectives": "阶段复盘",
+      "lessons": "经验沉淀",
+      "openIssues": "未解决短板",
+      "devJournal": "开发纪实"
+    }
+  },
+  "docs": {
+    "sources": [
+      "project-memory",
+      "开发文档",
+      "docs"
+    ],
+    "wikiIndex": "project-memory/wiki/wiki-index.json"
+  },
+  "runtime": {
+    "currentTask": "project-memory/runtime/current-task.json",
+    "gitStatusSnapshot": "project-memory/runtime/git-status.json",
+    "commitScope": "project-memory/runtime/commit-scope-control-console.json",
+    "devWikiService": "project-memory/runtime/dev-wiki-service.json",
+    "devWikiLog": "project-memory/runtime/dev-wiki-service.log",
+    "p0Service": "project-memory/runtime/p0-service.json"
+  },
+  "dashboard": {
+    "host": "localhost",
+    "port": 46195,
+    "legacyPorts": [],
+    "restartCommand": "project-dev dashboard --root ."
+  },
+  "app": {
+    "host": "localhost",
+    "port": 0,
+    "healthPath": "/health",
+    "restartCommand": "pnpm p0:restart"
+  },
+  "taskStatuses": {
+    "done": [
+      "已完成"
+    ],
+    "inProgress": [
+      "进行中",
+      "正在开发"
+    ],
+    "planned": [
+      "未开始",
+      "待规划"
+    ],
+    "adopted": [
+      "已承接"
+    ],
+    "stopped": [
+      "中止开发"
+    ],
+    "risk": [
+      "风险"
+    ]
+  }
+}

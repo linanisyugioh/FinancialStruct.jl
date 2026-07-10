@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Dev Wiki"
+  short_description: "Generate searchable project development wiki."
+  default_prompt: "Use this skill to generate or refresh a project development Wiki from project memory, development docs, code notes, and Git history, then answer project knowledge questions with source references."
