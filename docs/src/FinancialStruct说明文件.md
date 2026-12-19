@@ -21,7 +21,7 @@ Documentation for [FinancialStruct](https://github.com/linanisyugioh/FinancialSt
 1. 解析 [deps/include/](../../deps/include/) 下的 C 头文件（`md_def.h`、`trade_def.h`、`om_data_types.h`、`tb_lib_def.h`、`hdb_types.h`，以及上期 CTP 的 `ThostFtdcUserApiDataType.h` / `ThostFtdcUserApiStruct.h`）；
 2. 调用 `include("struct/*.jl")` 加载所有 HDB 二进制存储结构定义；
 3. 为每个结构体创建对应的 Julia bitstype 别名（前缀 `c`，如 `cOrder`、`cTrade`、`cSecurityTickData`；CTP 结构体使用 `cCtp*` 前缀，如 `cCtpInputOrder`）；
-4. 定义 `HRetCode`、`HFieldType`、`HFieldEncodeOp`、`HFieldFlag`、`HClientCreateFileOption`、`HClientReadTaskOption`、`HRingFlushMode`、`HRingReadStartMode`、`HRingReadLossPolicy`、`HClientReadItemsFlag`、`HCalcStage`、`HCalcRetCode` 等 Julia 端 `@enum`；其余 C 枚举常量（`OrderStatus_New`、`MarketID_SH`、`HedgeFlag_Hedge` 等）需通过 `c"…"` 字符串宏访问，或直接使用整数字面量。
+4. 定义 `HRetCode`、`HFieldType`、`HFieldEncodeOp`、`HFieldFlag`、`HClientCreateFileOption`、`HClientReadTaskOption`、`HRingFlushMode`、`HRingReadStartMode`、`HRingReadLossPolicy`、`HClientReadItemsFlag`、`HCalcStage`、`HCalcRetCode` 等 Julia 端 `@enum`；其余 C 枚举（`OrderStatus`、`OrderSide`、`MarketId` 等）会自动生成 `FinancialStruct.OrderStatus` 类型别名和 `FinancialStruct.OrderStatus_New` 成员常量别名（并带 docstring，`?FinancialStruct.OrderStatus` 可查看全部取值含义）；原 `c"OrderStatus_New"` 字符串宏或整数字面量写法仍然可用。
 
 ### 安装
 
@@ -1753,6 +1753,8 @@ item.microsecond   # 345
 ## 枚举与错误码
 
 > 所有枚举成员的取值与含义、以及各结构体字段对应的枚举，见自动生成的 [枚举值说明](枚举值说明.md) 页（由 `scripts/gen_enum_docs.jl` 根据 `deps/include/*.h` 生成）。下方为概要列表。
+>
+> 手写 `@enum`（HDB 枚举）和由 CBinding 解析的 C 枚举（`OrderStatus`、`OrderSide`、`MarketId` 等）都已在 `src/enum_docs.jl` 中生成 docstring 与别名：REPL 中可用 `?FinancialStruct.HRetCode`、`?FinancialStruct.OrderStatus`、`?FinancialStruct.OrderStatus_New` 查看取值含义。
 
 模块内还定义了以下枚举（详见 [src/FinancialStruct.jl:80-85](../../src/FinancialStruct.jl#L80-L85)）：
 

@@ -340,29 +340,44 @@ end
 function gen_enum_docstrings(enums::Vector{EnumDef}, manual_names::Vector{String})
     io = IOBuffer()
     println(io, "# 由 scripts/gen_enum_docs.jl 自动生成，请勿手工编辑。")
-    println(io, "# 为 src/FinancialStruct.jl 中手写的 @enum 挂 docstring，成员含义来自 deps/include/*.h 注释。")
+    println(io, "# 枚举 docstring：手写 @enum 直接挂 docstring；CBinding 生成的 C 枚举补类型/成员别名并挂 docstring。")
+    println(io, "# 成员含义来自 deps/include/*.h 注释。")
     println(io)
-    n = 0
     for e in enums
-        e.name in manual_names || continue
-        n += 1
+        manual = e.name in manual_names
         lines = String[]
         push!(lines, "    $(e.name)")
         push!(lines, "")
+        if !manual
+            push!(lines, "`const $(e.name) = c\"enum $(e.name)\"`（CBinding 生成的 C 枚举）")
+            push!(lines, "")
+        end
         if !isempty(e.desc)
             push!(lines, e.desc)
             push!(lines, "")
         end
         for m in e.members
-            val = m.value isa Int ? string(m.value) : string(m.value)
+            val = string(m.value)
             d = isempty(m.desc) ? "" : "：$(m.desc)"
             push!(lines, "- `$(m.name) = $(val)`$(d)")
         end
         body = join(lines, "\n")
+        !manual && println(io, "const $(e.name) = c\"enum $(e.name)\"")
         println(io, "@doc \"\"\"")
         println(io, escape_docstring(body))
         println(io, "\"\"\" $(e.name)")
         println(io)
+        if !manual
+            for m in e.members
+                val = string(m.value)
+                d = isempty(m.desc) ? "" : "：$(m.desc)"
+                println(io, "const $(m.name) = c\"$(m.name)\"")
+                println(io, "@doc \"\"\"")
+                println(io, escape_docstring("`$(m.name) = $(val)`$(d)"))
+                println(io, "\"\"\" $(m.name)")
+            end
+            println(io)
+        end
     end
     return String(take!(io))
 end
@@ -433,7 +448,8 @@ function main()
     manual = manual_enum_names()
     write(ENUM_JL, gen_enum_docstrings(enums, manual))
     ndoc = count(e -> e.name in manual, enums)
-    println("generated ", relpath(ENUM_JL, REPO), " (", ndoc, " docstrings)")
+    println("generated ", relpath(ENUM_JL, REPO), " (", ndoc, " manual @enum docstrings, ",
+            length(enums) - ndoc, " CBinding enum aliases)")
 
     changed = annotate_main_doc!(DOCS_MD, refs)
     println("annotated ", changed, " rows in ", relpath(DOCS_MD, REPO))

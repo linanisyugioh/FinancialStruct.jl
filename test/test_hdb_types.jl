@@ -196,5 +196,18 @@ hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T)
         docstr = string(meta[Base.Docs.Binding(F, :HRetCode)])
         @test occursin("HRetCode_Continue = -17", docstr)
         @test occursin("读取内存文件时暂时没有更多的数据可以读取", docstr)
+
+        # 非 HDB（md_def.h / trade_def.h）的 CBinding C 枚举：类型别名 + 成员常量 + docstring
+        @test Int(F.OrderStatus_New) == 2
+        @test Int(F.OrderStatus_Rejected) == 9
+        @test Int(F.OrderSide_Short_Open) == 5
+        @test Int(F.MarketID_CFFEX) == 3
+        @test Int(F.MDTickType_FuturesTick) == 2
+        @test F.OrderStatus_New isa F.OrderStatus
+        for nm in (:OrderStatus, :OrderStatus_New, :OrderSide, :OrderSide_Long_Open, :MarketId, :MDTickType)
+            @test haskey(meta, Base.Docs.Binding(F, nm))
+        end
+        @test occursin("订单已报", string(meta[Base.Docs.Binding(F, :OrderStatus_New)]))
+        @test occursin("期货、期权多头开仓", string(meta[Base.Docs.Binding(F, :OrderSide_Long_Open)]))
     end
 end

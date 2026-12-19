@@ -1,5 +1,627 @@
 # 由 scripts/gen_enum_docs.jl 自动生成，请勿手工编辑。
-# 为 src/FinancialStruct.jl 中手写的 @enum 挂 docstring，成员含义来自 deps/include/*.h 注释。
+# 枚举 docstring：手写 @enum 直接挂 docstring；CBinding 生成的 C 枚举补类型/成员别名并挂 docstring。
+# 成员含义来自 deps/include/*.h 注释。
+
+const MDTickType = c"enum MDTickType"
+@doc """
+    MDTickType
+
+`const MDTickType = c"enum MDTickType"`（CBinding 生成的 C 枚举）
+
+Tick数据类型定义
+
+- `MDTickType_SecurityTick = 0`：证券tick
+- `MDTickType_IndexTick = 1`：指数Tick
+- `MDTickType_FuturesTick = 2`：期货tick
+- `MDTickType_OptionsTick = 3`：期权tick
+- `MDTickType_TickByTick = 4`：逐笔数据
+- `MDTickType_OrderQueue = 5`：委托队列
+- `MDTickType_SecurityKdata = 6`：证券k线数据
+""" MDTickType
+
+const MDTickType_SecurityTick = c"MDTickType_SecurityTick"
+@doc """
+`MDTickType_SecurityTick = 0`：证券tick
+""" MDTickType_SecurityTick
+const MDTickType_IndexTick = c"MDTickType_IndexTick"
+@doc """
+`MDTickType_IndexTick = 1`：指数Tick
+""" MDTickType_IndexTick
+const MDTickType_FuturesTick = c"MDTickType_FuturesTick"
+@doc """
+`MDTickType_FuturesTick = 2`：期货tick
+""" MDTickType_FuturesTick
+const MDTickType_OptionsTick = c"MDTickType_OptionsTick"
+@doc """
+`MDTickType_OptionsTick = 3`：期权tick
+""" MDTickType_OptionsTick
+const MDTickType_TickByTick = c"MDTickType_TickByTick"
+@doc """
+`MDTickType_TickByTick = 4`：逐笔数据
+""" MDTickType_TickByTick
+const MDTickType_OrderQueue = c"MDTickType_OrderQueue"
+@doc """
+`MDTickType_OrderQueue = 5`：委托队列
+""" MDTickType_OrderQueue
+const MDTickType_SecurityKdata = c"MDTickType_SecurityKdata"
+@doc """
+`MDTickType_SecurityKdata = 6`：证券k线数据
+""" MDTickType_SecurityKdata
+
+const MarketId = c"enum MarketId"
+@doc """
+    MarketId
+
+`const MarketId = c"enum MarketId"`（CBinding 生成的 C 枚举）
+
+交易市场枚举
+
+- `MarketID_Null = 0`
+- `MarketID_SH = 1`
+- `MarketID_SZ = 2`
+- `MarketID_CFFEX = 3`
+- `MarketID_CZCE = 4`
+- `MarketID_DCE = 5`
+- `MarketID_SHFE = 6`
+- `MarketID_HK = 7`
+- `MarketID_SGE = 8`
+- `MarketID_CFETS = 9`
+- `MarketID_SHOP = 10`
+- `MarketID_SZOP = 11`
+""" MarketId
+
+const MarketID_Null = c"MarketID_Null"
+@doc """
+`MarketID_Null = 0`
+""" MarketID_Null
+const MarketID_SH = c"MarketID_SH"
+@doc """
+`MarketID_SH = 1`
+""" MarketID_SH
+const MarketID_SZ = c"MarketID_SZ"
+@doc """
+`MarketID_SZ = 2`
+""" MarketID_SZ
+const MarketID_CFFEX = c"MarketID_CFFEX"
+@doc """
+`MarketID_CFFEX = 3`
+""" MarketID_CFFEX
+const MarketID_CZCE = c"MarketID_CZCE"
+@doc """
+`MarketID_CZCE = 4`
+""" MarketID_CZCE
+const MarketID_DCE = c"MarketID_DCE"
+@doc """
+`MarketID_DCE = 5`
+""" MarketID_DCE
+const MarketID_SHFE = c"MarketID_SHFE"
+@doc """
+`MarketID_SHFE = 6`
+""" MarketID_SHFE
+const MarketID_HK = c"MarketID_HK"
+@doc """
+`MarketID_HK = 7`
+""" MarketID_HK
+const MarketID_SGE = c"MarketID_SGE"
+@doc """
+`MarketID_SGE = 8`
+""" MarketID_SGE
+const MarketID_CFETS = c"MarketID_CFETS"
+@doc """
+`MarketID_CFETS = 9`
+""" MarketID_CFETS
+const MarketID_SHOP = c"MarketID_SHOP"
+@doc """
+`MarketID_SHOP = 10`
+""" MarketID_SHOP
+const MarketID_SZOP = c"MarketID_SZOP"
+@doc """
+`MarketID_SZOP = 11`
+""" MarketID_SZOP
+
+const OrderStatus = c"enum OrderStatus"
+@doc """
+    OrderStatus
+
+`const OrderStatus = c"enum OrderStatus"`（CBinding 生成的 C 枚举）
+
+订单状态定义
+
+- `OrderStatus_PendingNew = 1`：订单待报
+- `OrderStatus_New = 2`：订单已报
+- `OrderStatus_PartiallyFilled = 3`：订单部分成交
+- `OrderStatus_Filled = 4`：订单全部成交
+- `OrderStatus_PendingCancel = 5`：撤单待报
+- `OrderStatus_Canceling = 6`：已报待撤
+- `OrderStatus_CancelFilled = 7`：订单已撤销
+- `OrderStatus_PartiallyCanceled = 8`：部成部撤
+- `OrderStatus_Rejected = 9`：订单已拒绝
+""" OrderStatus
+
+const OrderStatus_PendingNew = c"OrderStatus_PendingNew"
+@doc """
+`OrderStatus_PendingNew = 1`：订单待报
+""" OrderStatus_PendingNew
+const OrderStatus_New = c"OrderStatus_New"
+@doc """
+`OrderStatus_New = 2`：订单已报
+""" OrderStatus_New
+const OrderStatus_PartiallyFilled = c"OrderStatus_PartiallyFilled"
+@doc """
+`OrderStatus_PartiallyFilled = 3`：订单部分成交
+""" OrderStatus_PartiallyFilled
+const OrderStatus_Filled = c"OrderStatus_Filled"
+@doc """
+`OrderStatus_Filled = 4`：订单全部成交
+""" OrderStatus_Filled
+const OrderStatus_PendingCancel = c"OrderStatus_PendingCancel"
+@doc """
+`OrderStatus_PendingCancel = 5`：撤单待报
+""" OrderStatus_PendingCancel
+const OrderStatus_Canceling = c"OrderStatus_Canceling"
+@doc """
+`OrderStatus_Canceling = 6`：已报待撤
+""" OrderStatus_Canceling
+const OrderStatus_CancelFilled = c"OrderStatus_CancelFilled"
+@doc """
+`OrderStatus_CancelFilled = 7`：订单已撤销
+""" OrderStatus_CancelFilled
+const OrderStatus_PartiallyCanceled = c"OrderStatus_PartiallyCanceled"
+@doc """
+`OrderStatus_PartiallyCanceled = 8`：部成部撤
+""" OrderStatus_PartiallyCanceled
+const OrderStatus_Rejected = c"OrderStatus_Rejected"
+@doc """
+`OrderStatus_Rejected = 9`：订单已拒绝
+""" OrderStatus_Rejected
+
+const OrderType = c"enum OrderType"
+@doc """
+    OrderType
+
+`const OrderType = c"enum OrderType"`（CBinding 生成的 C 枚举）
+
+订单类型定义
+
+- `OrderType_LMT = 1`：限价委托
+- `OrderType_BOC = 2`：对手方最优价格，深圳证券交易所
+- `OrderType_BOP = 3`：本方最优价格，深圳证券交易所
+- `OrderType_B5TC = 4`：最优五档剩余转撤销，上海/深圳证券交易所
+- `OrderType_B5TL = 5`：最优五档剩余转限价，上海证券交易所
+- `OrderType_IOC = 6`：即时成交剩余转撤销，深圳证券交易所
+- `OrderType_AON = 7`：全额成交或撤销，深圳证券交易所
+- `OrderType_ALMT = 9`：竞价限价，香港证券交易所
+- `OrderType_ELMT = 10`：增强限价，香港证券交易所
+- `OrderType_OLMT = 11`：零股限价，香港证券交易所
+""" OrderType
+
+const OrderType_LMT = c"OrderType_LMT"
+@doc """
+`OrderType_LMT = 1`：限价委托
+""" OrderType_LMT
+const OrderType_BOC = c"OrderType_BOC"
+@doc """
+`OrderType_BOC = 2`：对手方最优价格，深圳证券交易所
+""" OrderType_BOC
+const OrderType_BOP = c"OrderType_BOP"
+@doc """
+`OrderType_BOP = 3`：本方最优价格，深圳证券交易所
+""" OrderType_BOP
+const OrderType_B5TC = c"OrderType_B5TC"
+@doc """
+`OrderType_B5TC = 4`：最优五档剩余转撤销，上海/深圳证券交易所
+""" OrderType_B5TC
+const OrderType_B5TL = c"OrderType_B5TL"
+@doc """
+`OrderType_B5TL = 5`：最优五档剩余转限价，上海证券交易所
+""" OrderType_B5TL
+const OrderType_IOC = c"OrderType_IOC"
+@doc """
+`OrderType_IOC = 6`：即时成交剩余转撤销，深圳证券交易所
+""" OrderType_IOC
+const OrderType_AON = c"OrderType_AON"
+@doc """
+`OrderType_AON = 7`：全额成交或撤销，深圳证券交易所
+""" OrderType_AON
+const OrderType_ALMT = c"OrderType_ALMT"
+@doc """
+`OrderType_ALMT = 9`：竞价限价，香港证券交易所
+""" OrderType_ALMT
+const OrderType_ELMT = c"OrderType_ELMT"
+@doc """
+`OrderType_ELMT = 10`：增强限价，香港证券交易所
+""" OrderType_ELMT
+const OrderType_OLMT = c"OrderType_OLMT"
+@doc """
+`OrderType_OLMT = 11`：零股限价，香港证券交易所
+""" OrderType_OLMT
+
+const OrderSide = c"enum OrderSide"
+@doc """
+    OrderSide
+
+`const OrderSide = c"enum OrderSide"`（CBinding 生成的 C 枚举）
+
+买卖方向定义
+
+- `OrderSide_Bid = 1`：证券、基金、债券普通买入
+- `OrderSide_Ask = 2`：证券、基金、债券普通卖出
+- `OrderSide_Long_Open = 3`：期货、期权多头开仓
+- `OrderSide_Long_Close = 4`：期货、期权多头平仓
+- `OrderSide_Short_Open = 5`：期货、期权空头开仓
+- `OrderSide_Short_Close = 6`：期货、期权空头平仓
+- `OrderSide_Today_Long_Close = 8`：上期所期货今仓多头平仓
+- `OrderSide_Today_Short_Close = 10`：上期所期货今仓空头平仓
+- `OrderSide_PreDay_Long_Close = 11`：上期所期货昨仓多头平仓
+- `OrderSide_PreDay_Short_Close = 12`：上期所期货昨仓空头平仓
+- `OrderSide_Margin_Bid = 13`：证券、基金、债券融资买入
+- `OrderSide_Margin_Ask = 14`：证券、基金、债券融券卖出
+- `OrderSide_Short_CoveredOpen = 15`：期权备兑开仓
+- `OrderSide_Short_CoveredClose = 16`：期权备兑平仓
+- `OrderSide_ETF_Create = 17`：ETF申购
+- `OrderSide_ETF_Redeem = 18`：ETF赎回
+- `OrderSide_Reverse_Repurchase = 19`：逆回购
+- `OrderSide_Margin_PayBack_Sell = 20`：买券还券
+- `OrderSide_Margin_PayBack_Buy = 21`：卖券还款
+- `OrderSide_Margin_PayBack_Stock = 22`：现券还券
+- `OrderSide_Margin_PayBack_Cash = 23`：直接还款
+- `OrderSide_Margin_MortgageIn = 24`：担保品转入
+- `OrderSide_Margin_MortgageOut = 25`：担保品转出
+- `OrderSide_Repurchase = 26`：正回购
+- `OrderSide_IPO_Bid = 27`：新股申购
+- `OrderSide_AHFPT_Bid = 28`：科创板盘后定价买入
+- `OrderSide_AHFPT_Ask = 29`：科创板盘后定价卖出
+- `OrderSide_Margin_MoreStockTrans = 30`：余券划转
+- `OrderSide_Allotment_Shares = 31`：配股认购
+- `OrderSide_ETF_Create_OTC = 33`：场外ETF申购
+- `OrderSide_ETF_Redeem_OTC = 34`：场外ETF赎回
+- `OrderSide_Bond_Swap = 35`：债券转股
+- `OrderSide_Bond_Sell_Back = 36`：债券回售
+- `OrderSide_Pledge_In = 37`：质押式回购入库
+- `OrderSide_Pledge_Out = 38`：质押式回购出库
+""" OrderSide
+
+const OrderSide_Bid = c"OrderSide_Bid"
+@doc """
+`OrderSide_Bid = 1`：证券、基金、债券普通买入
+""" OrderSide_Bid
+const OrderSide_Ask = c"OrderSide_Ask"
+@doc """
+`OrderSide_Ask = 2`：证券、基金、债券普通卖出
+""" OrderSide_Ask
+const OrderSide_Long_Open = c"OrderSide_Long_Open"
+@doc """
+`OrderSide_Long_Open = 3`：期货、期权多头开仓
+""" OrderSide_Long_Open
+const OrderSide_Long_Close = c"OrderSide_Long_Close"
+@doc """
+`OrderSide_Long_Close = 4`：期货、期权多头平仓
+""" OrderSide_Long_Close
+const OrderSide_Short_Open = c"OrderSide_Short_Open"
+@doc """
+`OrderSide_Short_Open = 5`：期货、期权空头开仓
+""" OrderSide_Short_Open
+const OrderSide_Short_Close = c"OrderSide_Short_Close"
+@doc """
+`OrderSide_Short_Close = 6`：期货、期权空头平仓
+""" OrderSide_Short_Close
+const OrderSide_Today_Long_Close = c"OrderSide_Today_Long_Close"
+@doc """
+`OrderSide_Today_Long_Close = 8`：上期所期货今仓多头平仓
+""" OrderSide_Today_Long_Close
+const OrderSide_Today_Short_Close = c"OrderSide_Today_Short_Close"
+@doc """
+`OrderSide_Today_Short_Close = 10`：上期所期货今仓空头平仓
+""" OrderSide_Today_Short_Close
+const OrderSide_PreDay_Long_Close = c"OrderSide_PreDay_Long_Close"
+@doc """
+`OrderSide_PreDay_Long_Close = 11`：上期所期货昨仓多头平仓
+""" OrderSide_PreDay_Long_Close
+const OrderSide_PreDay_Short_Close = c"OrderSide_PreDay_Short_Close"
+@doc """
+`OrderSide_PreDay_Short_Close = 12`：上期所期货昨仓空头平仓
+""" OrderSide_PreDay_Short_Close
+const OrderSide_Margin_Bid = c"OrderSide_Margin_Bid"
+@doc """
+`OrderSide_Margin_Bid = 13`：证券、基金、债券融资买入
+""" OrderSide_Margin_Bid
+const OrderSide_Margin_Ask = c"OrderSide_Margin_Ask"
+@doc """
+`OrderSide_Margin_Ask = 14`：证券、基金、债券融券卖出
+""" OrderSide_Margin_Ask
+const OrderSide_Short_CoveredOpen = c"OrderSide_Short_CoveredOpen"
+@doc """
+`OrderSide_Short_CoveredOpen = 15`：期权备兑开仓
+""" OrderSide_Short_CoveredOpen
+const OrderSide_Short_CoveredClose = c"OrderSide_Short_CoveredClose"
+@doc """
+`OrderSide_Short_CoveredClose = 16`：期权备兑平仓
+""" OrderSide_Short_CoveredClose
+const OrderSide_ETF_Create = c"OrderSide_ETF_Create"
+@doc """
+`OrderSide_ETF_Create = 17`：ETF申购
+""" OrderSide_ETF_Create
+const OrderSide_ETF_Redeem = c"OrderSide_ETF_Redeem"
+@doc """
+`OrderSide_ETF_Redeem = 18`：ETF赎回
+""" OrderSide_ETF_Redeem
+const OrderSide_Reverse_Repurchase = c"OrderSide_Reverse_Repurchase"
+@doc """
+`OrderSide_Reverse_Repurchase = 19`：逆回购
+""" OrderSide_Reverse_Repurchase
+const OrderSide_Margin_PayBack_Sell = c"OrderSide_Margin_PayBack_Sell"
+@doc """
+`OrderSide_Margin_PayBack_Sell = 20`：买券还券
+""" OrderSide_Margin_PayBack_Sell
+const OrderSide_Margin_PayBack_Buy = c"OrderSide_Margin_PayBack_Buy"
+@doc """
+`OrderSide_Margin_PayBack_Buy = 21`：卖券还款
+""" OrderSide_Margin_PayBack_Buy
+const OrderSide_Margin_PayBack_Stock = c"OrderSide_Margin_PayBack_Stock"
+@doc """
+`OrderSide_Margin_PayBack_Stock = 22`：现券还券
+""" OrderSide_Margin_PayBack_Stock
+const OrderSide_Margin_PayBack_Cash = c"OrderSide_Margin_PayBack_Cash"
+@doc """
+`OrderSide_Margin_PayBack_Cash = 23`：直接还款
+""" OrderSide_Margin_PayBack_Cash
+const OrderSide_Margin_MortgageIn = c"OrderSide_Margin_MortgageIn"
+@doc """
+`OrderSide_Margin_MortgageIn = 24`：担保品转入
+""" OrderSide_Margin_MortgageIn
+const OrderSide_Margin_MortgageOut = c"OrderSide_Margin_MortgageOut"
+@doc """
+`OrderSide_Margin_MortgageOut = 25`：担保品转出
+""" OrderSide_Margin_MortgageOut
+const OrderSide_Repurchase = c"OrderSide_Repurchase"
+@doc """
+`OrderSide_Repurchase = 26`：正回购
+""" OrderSide_Repurchase
+const OrderSide_IPO_Bid = c"OrderSide_IPO_Bid"
+@doc """
+`OrderSide_IPO_Bid = 27`：新股申购
+""" OrderSide_IPO_Bid
+const OrderSide_AHFPT_Bid = c"OrderSide_AHFPT_Bid"
+@doc """
+`OrderSide_AHFPT_Bid = 28`：科创板盘后定价买入
+""" OrderSide_AHFPT_Bid
+const OrderSide_AHFPT_Ask = c"OrderSide_AHFPT_Ask"
+@doc """
+`OrderSide_AHFPT_Ask = 29`：科创板盘后定价卖出
+""" OrderSide_AHFPT_Ask
+const OrderSide_Margin_MoreStockTrans = c"OrderSide_Margin_MoreStockTrans"
+@doc """
+`OrderSide_Margin_MoreStockTrans = 30`：余券划转
+""" OrderSide_Margin_MoreStockTrans
+const OrderSide_Allotment_Shares = c"OrderSide_Allotment_Shares"
+@doc """
+`OrderSide_Allotment_Shares = 31`：配股认购
+""" OrderSide_Allotment_Shares
+const OrderSide_ETF_Create_OTC = c"OrderSide_ETF_Create_OTC"
+@doc """
+`OrderSide_ETF_Create_OTC = 33`：场外ETF申购
+""" OrderSide_ETF_Create_OTC
+const OrderSide_ETF_Redeem_OTC = c"OrderSide_ETF_Redeem_OTC"
+@doc """
+`OrderSide_ETF_Redeem_OTC = 34`：场外ETF赎回
+""" OrderSide_ETF_Redeem_OTC
+const OrderSide_Bond_Swap = c"OrderSide_Bond_Swap"
+@doc """
+`OrderSide_Bond_Swap = 35`：债券转股
+""" OrderSide_Bond_Swap
+const OrderSide_Bond_Sell_Back = c"OrderSide_Bond_Sell_Back"
+@doc """
+`OrderSide_Bond_Sell_Back = 36`：债券回售
+""" OrderSide_Bond_Sell_Back
+const OrderSide_Pledge_In = c"OrderSide_Pledge_In"
+@doc """
+`OrderSide_Pledge_In = 37`：质押式回购入库
+""" OrderSide_Pledge_In
+const OrderSide_Pledge_Out = c"OrderSide_Pledge_Out"
+@doc """
+`OrderSide_Pledge_Out = 38`：质押式回购出库
+""" OrderSide_Pledge_Out
+
+const PositionSide = c"enum PositionSide"
+@doc """
+    PositionSide
+
+`const PositionSide = c"enum PositionSide"`（CBinding 生成的 C 枚举）
+
+持仓类型
+
+- `PositionSide_Long = 1`：多仓
+- `PositionSide_Short = 2`：空仓
+- `PositionSide_Short_Covered = 3`：备兑空仓
+""" PositionSide
+
+const PositionSide_Long = c"PositionSide_Long"
+@doc """
+`PositionSide_Long = 1`：多仓
+""" PositionSide_Long
+const PositionSide_Short = c"PositionSide_Short"
+@doc """
+`PositionSide_Short = 2`：空仓
+""" PositionSide_Short
+const PositionSide_Short_Covered = c"PositionSide_Short_Covered"
+@doc """
+`PositionSide_Short_Covered = 3`：备兑空仓
+""" PositionSide_Short_Covered
+
+const TradeReportType = c"enum TradeReportType"
+@doc """
+    TradeReportType
+
+`const TradeReportType = c"enum TradeReportType"`（CBinding 生成的 C 枚举）
+
+成交回报类型定义
+
+- `TradeReportType_Normal = 1`：普通回报
+- `TradeReportType_Cancel = 2`：撤单回报
+- `TradeReportType_Abolish = 3`：普通废单回报
+- `TradeReportType_InsideCancel = 4`：内部撤单回报，还未到交易所便被撤下来
+- `TradeReportType_CancelAbolish = 5`：撤单废单回报
+""" TradeReportType
+
+const TradeReportType_Normal = c"TradeReportType_Normal"
+@doc """
+`TradeReportType_Normal = 1`：普通回报
+""" TradeReportType_Normal
+const TradeReportType_Cancel = c"TradeReportType_Cancel"
+@doc """
+`TradeReportType_Cancel = 2`：撤单回报
+""" TradeReportType_Cancel
+const TradeReportType_Abolish = c"TradeReportType_Abolish"
+@doc """
+`TradeReportType_Abolish = 3`：普通废单回报
+""" TradeReportType_Abolish
+const TradeReportType_InsideCancel = c"TradeReportType_InsideCancel"
+@doc """
+`TradeReportType_InsideCancel = 4`：内部撤单回报，还未到交易所便被撤下来
+""" TradeReportType_InsideCancel
+const TradeReportType_CancelAbolish = c"TradeReportType_CancelAbolish"
+@doc """
+`TradeReportType_CancelAbolish = 5`：撤单废单回报
+""" TradeReportType_CancelAbolish
+
+const AccountType = c"enum AccountType"
+@doc """
+    AccountType
+
+`const AccountType = c"enum AccountType"`（CBinding 生成的 C 枚举）
+
+资金账户类型定义
+
+- `AccountType_Placeholder = 0`
+- `AccountType_Stock = 1`：股票
+- `AccountType_Futures = 2`：期货
+- `AccountType_Options = 3`：期权
+- `AccountType_Margin = 4`：融资融券
+- `AccountType_SHHK_Stock = 5`：沪港通
+- `AccountType_SZHK_Stock = 6`：深港通
+- `AccountType_ExtFund = 7`：场外基金
+- `AccountType_Gold = 8`：黄金
+- `AccountType_Forex = 9`：外汇
+""" AccountType
+
+const AccountType_Placeholder = c"AccountType_Placeholder"
+@doc """
+`AccountType_Placeholder = 0`
+""" AccountType_Placeholder
+const AccountType_Stock = c"AccountType_Stock"
+@doc """
+`AccountType_Stock = 1`：股票
+""" AccountType_Stock
+const AccountType_Futures = c"AccountType_Futures"
+@doc """
+`AccountType_Futures = 2`：期货
+""" AccountType_Futures
+const AccountType_Options = c"AccountType_Options"
+@doc """
+`AccountType_Options = 3`：期权
+""" AccountType_Options
+const AccountType_Margin = c"AccountType_Margin"
+@doc """
+`AccountType_Margin = 4`：融资融券
+""" AccountType_Margin
+const AccountType_SHHK_Stock = c"AccountType_SHHK_Stock"
+@doc """
+`AccountType_SHHK_Stock = 5`：沪港通
+""" AccountType_SHHK_Stock
+const AccountType_SZHK_Stock = c"AccountType_SZHK_Stock"
+@doc """
+`AccountType_SZHK_Stock = 6`：深港通
+""" AccountType_SZHK_Stock
+const AccountType_ExtFund = c"AccountType_ExtFund"
+@doc """
+`AccountType_ExtFund = 7`：场外基金
+""" AccountType_ExtFund
+const AccountType_Gold = c"AccountType_Gold"
+@doc """
+`AccountType_Gold = 8`：黄金
+""" AccountType_Gold
+const AccountType_Forex = c"AccountType_Forex"
+@doc """
+`AccountType_Forex = 9`：外汇
+""" AccountType_Forex
+
+const CancelFlag = c"enum CancelFlag"
+@doc """
+    CancelFlag
+
+`const CancelFlag = c"enum CancelFlag"`（CBinding 生成的 C 枚举）
+
+撤单标识
+
+- `CancelFlag_False = 1`：假，不是撤单
+- `CancelFlag_True = 2`：真，是撤单
+""" CancelFlag
+
+const CancelFlag_False = c"CancelFlag_False"
+@doc """
+`CancelFlag_False = 1`：假，不是撤单
+""" CancelFlag_False
+const CancelFlag_True = c"CancelFlag_True"
+@doc """
+`CancelFlag_True = 2`：真，是撤单
+""" CancelFlag_True
+
+const CreditType = c"enum CreditType"
+@doc """
+    CreditType
+
+`const CreditType = c"enum CreditType"`（CBinding 生成的 C 枚举）
+
+交易类型定义
+
+- `CreditType_Normal = 1`：普通交易
+- `CreditType_CashLoan = 2`：融资交易
+- `CreditType_SecurityLoan = 3`：融券交易
+""" CreditType
+
+const CreditType_Normal = c"CreditType_Normal"
+@doc """
+`CreditType_Normal = 1`：普通交易
+""" CreditType_Normal
+const CreditType_CashLoan = c"CreditType_CashLoan"
+@doc """
+`CreditType_CashLoan = 2`：融资交易
+""" CreditType_CashLoan
+const CreditType_SecurityLoan = c"CreditType_SecurityLoan"
+@doc """
+`CreditType_SecurityLoan = 3`：融券交易
+""" CreditType_SecurityLoan
+
+const HedgeFlag = c"enum HedgeFlag"
+@doc """
+    HedgeFlag
+
+`const HedgeFlag = c"enum HedgeFlag"`（CBinding 生成的 C 枚举）
+
+投机套保标识
+
+- `HedgeFlag_Placeholder = 0`
+- `HedgeFlag_Speculation = 1`：投机
+- `HedgeFlag_Hedge = 2`：套保
+- `HedgeFlag_Arbitrage = 3`：套利
+""" HedgeFlag
+
+const HedgeFlag_Placeholder = c"HedgeFlag_Placeholder"
+@doc """
+`HedgeFlag_Placeholder = 0`
+""" HedgeFlag_Placeholder
+const HedgeFlag_Speculation = c"HedgeFlag_Speculation"
+@doc """
+`HedgeFlag_Speculation = 1`：投机
+""" HedgeFlag_Speculation
+const HedgeFlag_Hedge = c"HedgeFlag_Hedge"
+@doc """
+`HedgeFlag_Hedge = 2`：套保
+""" HedgeFlag_Hedge
+const HedgeFlag_Arbitrage = c"HedgeFlag_Arbitrage"
+@doc """
+`HedgeFlag_Arbitrage = 3`：套利
+""" HedgeFlag_Arbitrage
 
 @doc """
     HRetCode
