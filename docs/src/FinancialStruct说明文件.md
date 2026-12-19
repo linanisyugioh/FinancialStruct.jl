@@ -18,7 +18,7 @@ Documentation for [FinancialStruct](https://github.com/linanisyugioh/FinancialSt
 
 模块加载时会自动：
 
-1. 解析 [deps/include/](../../deps/include/) 下的 C 头文件（`md_def.h`、`trade_def.h`、`om_data_types.h`、`tb_lib_def.h`，以及上期 CTP 的 `ThostFtdcUserApiDataType.h` / `ThostFtdcUserApiStruct.h`）；
+1. 解析 [deps/include/](../../deps/include/) 下的 C 头文件（`md_def.h`、`trade_def.h`、`om_data_types.h`、`tb_lib_def.h`、`hdb_types.h`，以及上期 CTP 的 `ThostFtdcUserApiDataType.h` / `ThostFtdcUserApiStruct.h`）；
 2. 调用 `include("struct/*.jl")` 加载所有 HDB 二进制存储结构定义；
 3. 为每个结构体创建对应的 Julia bitstype 别名（前缀 `c`，如 `cOrder`、`cTrade`、`cSecurityTickData`；CTP 结构体使用 `cCtp*` 前缀，如 `cCtpInputOrder`）；
 4. 定义 `HRetCode`、`HFieldType`、`HFieldEncodeOp`、`HFieldFlag`、`HClientCreateFileOption`、`HClientReadTaskOption`、`HRingFlushMode`、`HRingReadStartMode`、`HRingReadLossPolicy`、`HClientReadItemsFlag`、`HCalcStage`、`HCalcRetCode` 等 Julia 端 `@enum`；其余 C 枚举常量（`OrderStatus_New`、`MarketID_SH`、`HedgeFlag_Hedge` 等）需通过 `c"…"` 字符串宏访问，或直接使用整数字面量。
@@ -101,7 +101,7 @@ end
 | `cCtp<Name>` | CTP 接口结构体的 bitstype 别名；从 `CThostFtdc<Name>Field` 去掉 `CThostFtdc` 前缀与 `Field` 后缀生成 | `cCtpInputOrder`、`cCtpOrder`、`cCtpTrade`、`cCtpDepthMarketData` |
 | `<Name>` (HDB) | HDB 二进制存储用的紧凑结构（`#pragma pack(push,1)`）；变量绑定到 `c"struct t_<Name>_HDB"` | `SecurityKdata`、`SHProductInfo`、`SZStock` |
 | `<集合名>` | 同一类别 HDB 结构的 tuple，便于批量遍历或注册 | `bar`、`baseinfo`、`marketdata` |
-| `H<Name>` | HDB 通用元信息 Julia 结构（用于描述 HDB 文件中字段元数据） | `HDataField`、`HDataType`、`HDataItem`、`HCodeInfo`、`HFunctionInfo`（另有 pack(1) 偏移表 `HDATAFRAME_LAYOUT` / `HCALCPARAMS_LAYOUT`） |
+| `H<Name>` | HDB 通用元信息结构（由 CBinding 解析 `hdb_types.h` 生成，支持零参/关键字构造） | `HDataField`、`HDataType`、`HDataItem`、`HCodeInfo`、`HFunctionInfo`、`HDataFrame`、`HCalcParams`（另保留按偏移读写的兼容辅助 `HDATAFRAME_LAYOUT` / `HCALCPARAMS_LAYOUT` 等） |
 | `<Enum>_<Member>` | 枚举常量；可通过 `Int(枚举值)` 取整数值 | `OrderStatus_Filled`、`HRetCode_OK`、`HedgeFlag_Hedge` |
 
 ### 字段访问技巧
@@ -1669,63 +1669,67 @@ req = FinancialStruct.cCtpReqUserLogin(
 
 ## HDB 通用元信息结构体
 
-> 来源：[src/FinancialStruct.jl](../../src/FinancialStruct.jl)
+> 来源：[deps/include/hdb_types.h](../../deps/include/hdb_types.h)（经 CBinding `c"#include <hdb_types.h>"` 引入，与 `md_def.h` 等一致）+ [src/FinancialStruct.jl](../../src/FinancialStruct.jl)
 >
 > 对齐 HDB_SDK **20260812.1.0**（`const HDB_SDK_VERSION = "20260812.1.0"`，manifest.json 的 git_commit `acd15d2e`）；头文件编译期版本宏为 3.0.1（`HDB_VERSION_MAJOR=3`、`HDB_VERSION_MINOR=0`、`HDB_VERSION_PATCH=1`、`HDB_VERSION_STR="3.0.1"`）。`const hdb_id_t = UInt64`（hdb_types.h `typedef uint64_t hdb_id_t`）。
 >
+> 以下结构体全部由 CBinding 从 `hdb_types.h` 自动生成（`const HDataField = c"struct t_HDataField"` 等），布局（含 `#pragma pack(1)` 的 `HDataFrame`/`HCalcParams`）由 clang 计算，与 C 完全一致；支持 `T()` 零参构造、`T(; field = val)` 关键字构造、`obj.field` 访问。字段类型中 `char[N]` 为 `Carray{Cchar,N}`，指针为 `Cptr{...}`（带 const 限定）。与 C 指针互操作可用 `CBinding.Cptr{T}(p)` 配合 `unsafe_load` / `unsafe_store!`。
+>
+> 本包只提供结构体/枚举/常量，不提供 HDB 的函数（回调 typedef 等按需自行在调用侧声明）。
+>
 > 相关常量：`HDB_MAX_FILE_TYPE_NUM=64`、`HDB_MAX_DATA_FIELD_NUM=512`、`HDB_MAX_DATA_OPT_FIELD_NUM=62`、`HDB_MAX_SYMBOL_SIZE=24`、`HDB_MAX_TYPENAME_SIZE=32`（新名）、`HDB_MAX_FIELDNAME_SIZE=32`（新名）、`HDB_MAX_TYPENANE_SIZE` / `HDB_MAX_FIELDNANE_SIZE`（旧拼写兼容别名，值同 32）、`HDB_MAX_ITEMDATA_SIZE=64*1024`、`HDB_MAX_CLIENT_FILE_READ_SIZE=250*1024`、`HDB_MAX_CLIENT_FILE_WRITE_SIZE=250*1024`
->
-> 回调 typedef（hdb_types.h，Julia 侧用 `@cfunction` 实现，不定义结构体）：
-> - `HCalcFunction`: `int (*)(hdb_id_t engine, const HCalcParams* params, int stage, void* user_data)` → `@cfunction(f, Cint, (UInt64, Ptr{Cvoid}, Cint, Ptr{Cvoid}))`（params 用 `hcalcparams_load(p)` 按偏移读取）
-> - `HCalcOutputCallback`: `void (*)(hdb_id_t engine, int group_id, int trading_day, int timestamp, int item_id, void* user_data)` → `@cfunction(f, Cvoid, (UInt64, Cint, Cint, Cint, Cint, Ptr{Cvoid}))`
->
-> 所有对外 C 函数均以指针传递结构体（`HDataType*`、`HDataItem*`、`HCodeInfo*`、`HDataFrame*`、`HCalcParams*` 等），无按值传递结构体的接口；头文件中 `bool` 与 C++ 默认实参（如 `hdb_open_client` 的 `op_timeout=60000`）在 `ccall` 时需显式传全部参数。
 
-### HDataField — HDB字段定义
+### HDataField — HDB字段定义（48 字节）
 
 | 字段 | 类型 | 含义 |
 |---|---|---|
-| field_name | NTuple{32, Cchar} | 字段名 |
+| field_name | Carray{32, Cchar} | 字段名 |
 | field_type | Cint | 字段类型（参见 `HFieldType` 枚举） |
 | field_op | Cint | 字段编码操作（参见 `HFieldEncodeOp`） |
 | field_size | Cint | 字段大小 |
 | field_flags | Cint | 字段标志（参见 `HFieldFlag`） |
 
-### HDataType — HDB数据类型定义
+### HDataType — HDB数据类型定义（24616 字节）
 
 | 字段 | 类型 | 含义 |
 |---|---|---|
-| type | NTuple{32, Cchar} | 类型名 |
+| type | Carray{32, Cchar} | 类型名 |
 | field_count | Cint | 字段数量 |
-| fields | NTuple{512, HDataField} | 字段定义数组 |
+| fields | Carray{512, HDataField} | 字段定义数组 |
 | data_size | Cint | 数据大小 |
 
-### HDataItem — HDB数据项
+### HDataItem — HDB数据项（56 字节）
 
 | 字段 | 类型 | 含义 |
 |---|---|---|
-| symbol | NTuple{24, Cchar} | 证券代码 |
+| symbol | Carray{24, Cchar} | 证券代码 |
 | index | Cint | 索引 |
 | trading_day | Cint | 交易日 |
 | local_time | Int64 | 本地时间 |
 | time_point_seq_no | Cint | 时间序号 |
 | type_id | Int16 | 类型ID（20260812.1.0 起由 Cint 改为 Int16） |
 | microsecond | Int16 | 微秒部分（20260812.1.0 新增） |
-| data | Ptr{UInt8} | 数据指针 |
+| data | Cptr{Cconst{UInt8}} | 数据指针 |
 
-> 共 56 字节（自然对齐与 pack(1) 一致），可直接 `unsafe_load` / `Ref`。
+```julia
+item = FinancialStruct.HDataItem()                       # 全零
+item = FinancialStruct.HDataItem(symbol = "SH.600000", index = 7,
+    trading_day = 20260812, local_time = Int64(1700000000000),
+    time_point_seq_no = 2, type_id = Int16(2), microsecond = Int16(345))
+item.microsecond   # 345
+```
 
-### HCodeInfo — HDB代码信息
+### HCodeInfo — HDB代码信息（296 字节）
 
 | 字段 | 类型 | 含义 |
 |---|---|---|
-| symbol | NTuple{24, Cchar} | 证券代码 |
+| symbol | Carray{24, Cchar} | 证券代码 |
 | index | Cint | 索引 |
 | total_items_num | Cint | 总记录数 |
-| type_items_nums | NTuple{64, Cint} | 各类型记录数 |
-| data | Ptr{UInt8} | 数据指针 |
+| type_items_nums | Carray{64, Cint} | 各类型记录数 |
+| data | Cptr{Cconst{UInt8}} | 数据指针 |
 
-### HFunctionInfo — HDB 计算函数信息（20260812.1.0 新增）
+### HFunctionInfo — HDB 计算函数信息（20260812.1.0 新增，12 字节）
 
 | 字段 | 类型 | 含义 |
 |---|---|---|
@@ -1733,28 +1737,32 @@ req = FinancialStruct.cCtpReqUserLogin(
 | out_type_id | Cint | 输出数据类型 ID |
 | inner_data_size | Cint | 内部数据大小 |
 
-> 共 12 字节。
+### HDataFrame — 批处理数据帧（20260812.1.0 新增，pack(1)，56 字节）
 
-### HDataFrame — 批处理数据帧（20260812.1.0 新增，pack(1)）
+各字段偏移：`rows_num`(0, `Cint`)、`symbol_idxes`(4, `Cptr{Cint}`)、`trading_days`(12, `Cptr{Cint}`)、`local_times`(20, `Cptr{Int64}`)、`time_point_seqs`(28, `Cptr{Cint}`)、`data`(36, `Cptr{Cptr{Cconst{UInt8}}}`)、`field_types`(44, `Cptr{Cint}`)、`fields_num`(52, `Cint`)。
 
-`#pragma pack(1)` 下各字段偏移：`rows_num`(0, `Cint`)、`symbol_idxes`(4, `Ptr{Cint}`)、`trading_days`(12, `Ptr{Cint}`)、`local_times`(20, `Ptr{Int64}`)、`time_point_seqs`(28, `Ptr{Cint}`)、`data`(36, `Ptr{Ptr{UInt8}}`)、`field_types`(44, `Ptr{Cint}`)、`fields_num`(52, `Cint`)，共 **56 字节**。
+> 由 CBinding 直接生成，pack(1) 布局已由 clang 正确处理，可 `HDataFrame(rows_num = 3, fields_num = 1)` 构造，字段直接 `.rows_num` 访问。
 
-> 指针字段不在 8 字节边界，与 Julia 自然对齐不一致，**不是**普通 `struct`，不能用 `unsafe_load`/`Ref`/ccall 直接传值。使用偏移表 `HDATAFRAME_LAYOUT`、`HDATAFRAME_SIZE=56` 及辅助函数 `hdataframe_load(p)` / `hdataframe_store!(p, nt)`（`p::Ptr` 可来自 C 侧或字节缓冲 `Vector{UInt8}(undef, HDATAFRAME_SIZE)` 的 `pointer`）。
+### HCalcParams — 计算参数（20260812.1.0 新增，pack(1)，52 字节）
 
-### HCalcParams — 计算函数参数（20260812.1.0 新增，pack(1)）
+各字段偏移：`date`(0)、`time`(4)、`trading_day`(8)、`timestamp`(12)、`unit_id`(16)、`in_item_id`(20)、`out_item_id`(24)（均为 `Cint`），`in_item_data`(28, `Cptr{Cconst{UInt8}}`)、`out_item_data`(36, `Cptr{UInt8}`)、`inner_data`(44, `Cptr{UInt8}`)。
 
-各字段偏移：`date`(0)、`time`(4)、`trading_day`(8)、`timestamp`(12)、`unit_id`(16)、`in_item_id`(20)、`out_item_id`(24)（均为 `Cint`），`in_item_data`(28)、`out_item_data`(36)、`inner_data`(44)（均为 `Ptr{UInt8}`），共 **52 字节**。
+> 同样由 CBinding 生成，可 `HCalcParams(date = 20260812, out_item_id = 5)` 构造。
 
-> 同样不能用普通 `struct` 直接 `Ref`；使用 `HCALCPARAMS_LAYOUT`、`HCALCPARAMS_SIZE=52`、`hcalcparams_load(p)` / `hcalcparams_store!(p, nt)`。
+### pack(1) 偏移辅助（兼容保留）
 
-### pack(1) 读写辅助函数
+以下按原始字节指针读写的辅助函数保留供 HDB.jl 等下游沿用（对 CBinding 结构体也可直接用 `CBinding.Cptr{T}(p)` + `unsafe_load`/`unsafe_store!`）：
 
-| 函数 | 说明 |
+| 函数/常量 | 说明 |
 |---|---|
+| `HDATAFRAME_SIZE=56`、`HDATAFRAME_LAYOUT` | `HDataFrame` 尺寸与 `字段名 => (偏移, 类型)` 表 |
+| `HCALCPARAMS_SIZE=52`、`HCALCPARAMS_LAYOUT` | `HCalcParams` 尺寸与偏移表 |
 | `hdb_packed_get(layout, p, :field)` | 按偏移读一个字段 |
 | `hdb_packed_set!(layout, p, :field, v)` | 按偏移写一个字段（自动 `convert`） |
 | `hdb_packed_load(layout, p)` | 读全部字段为 NamedTuple |
 | `hdb_packed_store!(layout, p, nt)` | 把 NamedTuple 中出现的字段写入（其余保持原值） |
+| `hdataframe_load(p)` / `hdataframe_store!(p, nt)` | `HDataFrame` 的 NamedTuple 读写封装 |
+| `hcalcparams_load(p)` / `hcalcparams_store!(p, nt)` | `HCalcParams` 的 NamedTuple 读写封装 |
 
 ---
 

@@ -22,6 +22,7 @@ c"#include <stdbool.h>"
 c"#include <tb_lib_def.h>"
 c"#include <trade_def.h>"
 c"#include <om_data_types.h>"
+c"#include <hdb_types.h>"
 c"#include <ThostFtdcUserApiDataType.h>"
 c"#include <ThostFtdcUserApiStruct.h>"
 
@@ -553,58 +554,23 @@ const HDB_MAX_ITEMDATA_SIZE = 64 * 1024
 const HDB_MAX_CLIENT_FILE_READ_SIZE = 250 * 1024
 const HDB_MAX_CLIENT_FILE_WRITE_SIZE = 250 * 1024
 
-# 以下结构体在 64 位下自然对齐与 pack(1) 布局一致，可直接 unsafe_load / Ref / ccall
-# HDataField 48 字节
-struct HDataField
-  field_name::NTuple{HDB_MAX_FIELDNAME_SIZE, Cchar}
-  field_type::Cint
-  field_op::Cint
-  field_size::Cint
-  field_flags::Cint
-end
-
-# HDataType 24616 字节
-struct HDataType
-  type::NTuple{HDB_MAX_TYPENAME_SIZE, Cchar}
-  field_count::Cint
-  fields::NTuple{HDB_MAX_DATA_FIELD_NUM, HDataField}
-  data_size::Cint
-end
-
-# HDataItem 56 字节（20260812.1.0：type_id 由 int32 改为 int16，新增 int16 microsecond）
-struct HDataItem
-  symbol::NTuple{HDB_MAX_SYMBOL_SIZE, Cchar}
-  index::Cint
-  trading_day::Cint
-  local_time::Int64
-  time_point_seq_no::Cint
-  type_id::Int16
-  microsecond::Int16
-  data::Ptr{UInt8}
-end
-
-# HCodeInfo 296 字节
-struct HCodeInfo
-  symbol::NTuple{HDB_MAX_SYMBOL_SIZE,Cchar}
-  index::Cint
-  total_items_num::Cint
-  type_items_nums::NTuple{HDB_MAX_FILE_TYPE_NUM,Cint}
-  data::Ptr{UInt8}
-end
-
-# HFunctionInfo 12 字节（新增）
-struct HFunctionInfo
-  in_type_id::Cint
-  out_type_id::Cint
-  inner_data_size::Cint
-end
+# 结构体：直接由 CBinding 解析 deps/include/hdb_types.h 生成（与 md_def.h 等一致）。
+# CBinding 使用 clang 的布局信息，pack(1) 布局（含未对齐指针字段的 HDataFrame/HCalcParams）
+# 自动正确；支持零参构造 T()、关键字构造 T(; field = val)、getproperty 访问字段。
+# 字段类型：char[N] -> Carray{Cchar,N}，指针 -> Cptr{...}（含 const 限定）。
+const HDataField    = c"struct t_HDataField"     # 48 字节
+const HDataType     = c"struct t_HDataType"      # 24616 字节
+const HDataItem     = c"struct t_HDataItem"      # 56 字节（type_id::Int16, microsecond::Int16）
+const HCodeInfo     = c"struct t_HCodeInfo"      # 296 字节
+const HFunctionInfo = c"struct t_HFunctionInfo"  # 12 字节
+const HDataFrame    = c"struct t_HDataFrame"     # 56 字节（pack(1)）
+const HCalcParams   = c"struct t_HCalcParams"    # 52 字节（pack(1)）
 
 #----------------------------------------------------------------------------
-# HDataFrame / HCalcParams：pack(1) 布局下指针字段不在 8 字节边界，
-# 与 Julia 自然对齐不一致，**不能**定义为普通 struct 后直接 unsafe_load / Ref / 传给 ccall。
-# 这里提供 pack(1) 字节偏移表 + 按偏移读写的辅助函数（Base.unsafe_load/unsafe_store!
-# 以 1 字节对齐访问，未对齐地址安全）。p 为指向 C 侧结构体首字节的指针，
-# 或 Vector{UInt8}(undef, HDATAFRAME_SIZE) 等字节缓冲的 pointer（注意 GC.@preserve）。
+# 兼容辅助：保留按 pack(1) 字节偏移读写的偏移表与函数（供 HDB.jl 等下游按原始指针访问）。
+# 上面的 HDataFrame / HCalcParams 本身已是可零参/关键字构造的 CBinding 类型，新代码可直接用。
+# p 为指向结构体首字节的指针，或 Vector{UInt8}(undef, HDATAFRAME_SIZE) 等字节缓冲的 pointer
+# （注意 GC.@preserve）。
 #----------------------------------------------------------------------------
 
 # 字段名 => (偏移, 类型)
@@ -618,7 +584,7 @@ const HDATAFRAME_LAYOUT = (
   field_types     = (44, Ptr{Cint}),
   fields_num      = (52, Cint),
 )
-const HDATAFRAME_SIZE = 56
+const HDATAFRAME_SIZE = sizeof(HDataFrame)
 
 const HCALCPARAMS_LAYOUT = (
   date          = (0,  Cint),
@@ -632,7 +598,7 @@ const HCALCPARAMS_LAYOUT = (
   out_item_data = (36, Ptr{UInt8}),
   inner_data    = (44, Ptr{UInt8}),
 )
-const HCALCPARAMS_SIZE = 52
+const HCALCPARAMS_SIZE = sizeof(HCalcParams)
 
 """
     hdb_packed_get(layout, p, field::Symbol)

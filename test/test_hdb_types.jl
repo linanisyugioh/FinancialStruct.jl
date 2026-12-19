@@ -1,42 +1,90 @@
-# HDB_SDK 20260812.1.0 布局 / 枚举 / 常量校验
-# 可独立运行（不依赖 CBinding / libclang）：
-#   julia test/test_hdb_types.jl
-# HDB 段落从 src/FinancialStruct.jl 中 `const HDB_SDK_VERSION` 到模块末尾 `end` 截取后单独求值。
+# HDB_SDK 20260812.1.0（deps/include/hdb_types.h，经 CBinding 解析）校验
+# 在独立临时环境里加载本地源码后运行：julia test/test_hdb_types.jl
+using Pkg
 using Test
 
-const SRC = joinpath(@__DIR__, "..", "src", "FinancialStruct.jl")
-
-function load_hdb_section()
-    src = read(SRC, String)
-    a = findfirst("const HDB_SDK_VERSION", src).start
-    b = findlast("\nend", src).start
-    s = src[a:b]
-    # 去掉末尾的 src/struct/*.jl include 循环（该循环依赖 CBinding 的 @c_str 与 MODULE_ROOT）
-    i = findfirst("for file in [\"bar.jl\"", s)
-    if i !== nothing
-        j = findnext("\nend\n", s, i.start)
-        s = s[1:i.start-1] * s[j.stop:end]
-    end
-    m = Module(:HDBCheck)
-    Base.include_string(m, s, SRC)
-    return m
+let
+    envdir = mktempdir()
+    Pkg.activate(envdir; io = devnull)
+    Pkg.develop(path = normpath(joinpath(@__DIR__, "..")); io = devnull)
+    Pkg.instantiate(; io = devnull)
 end
 
-const F = load_hdb_section()
+using FinancialStruct
+const F = FinancialStruct
+const C = F.CBinding
+
+# 从 CBinding 的字段元数据取各字段的字节偏移
+function hdb_offsets(T)
+    fs = C.fields(C.bitstype(T))
+    return [Int(f.parameters[2].parameters[4]) for f in fs.parameters]
+end
+
+# CBinding 类型不支持 Base.fieldtype(T, ::Symbol)，按 fieldnames/fieldtypes 元组查
+hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T))]
 
 @testset "HDB_SDK $(F.HDB_SDK_VERSION)" begin
-    @test F.HDB_SDK_VERSION == "20260812.1.0"
-
-    @testset "struct sizes / offsets" begin
+    @testset "structs (CBinding c\"struct t_*\")" begin
         @test sizeof(F.HDataField) == 48
         @test sizeof(F.HDataType) == 24616
+        @test sizeof(F.HDataItem) == 56
         @test sizeof(F.HCodeInfo) == 296
         @test sizeof(F.HFunctionInfo) == 12
-        @test sizeof(F.HDataItem) == 56
-        # symbol index trading_day local_time time_point_seq_no type_id microsecond data
-        @test [fieldoffset(F.HDataItem, i) for i in 1:fieldcount(F.HDataItem)] == [0, 24, 28, 32, 40, 44, 46, 48]
-        @test fieldtype(F.HDataItem, :type_id) == Int16
-        @test fieldtype(F.HDataItem, :microsecond) == Int16
+        @test sizeof(F.HDataFrame) == 56
+        @test sizeof(F.HCalcParams) == 52
+
+        @test hdb_offsets(F.HDataField) == [0, 32, 36, 40, 44]
+        @test hdb_offsets(F.HDataType) == [0, 32, 36, 24612]
+        @test hdb_offsets(F.HDataItem) == [0, 24, 28, 32, 40, 44, 46, 48]
+        @test hdb_offsets(F.HCodeInfo) == [0, 24, 28, 32, 288]
+        @test hdb_offsets(F.HFunctionInfo) == [0, 4, 8]
+        @test hdb_offsets(F.HDataFrame) == [0, 4, 12, 20, 28, 36, 44, 52]
+        @test hdb_offsets(F.HCalcParams) == [0, 4, 8, 12, 16, 20, 24, 28, 36, 44]
+
+        @test fieldnames(F.HDataItem) == (:symbol, :index, :trading_day, :local_time,
+            :time_point_seq_no, :type_id, :microsecond, :data)
+        @test hdb_fieldtype(F.HDataItem, :type_id) == Int16
+        @test hdb_fieldtype(F.HDataItem, :microsecond) == Int16
+        @test hdb_fieldtype(F.HDataItem, :symbol) == C.Carray{Cchar, 24}
+        @test hdb_fieldtype(F.HDataItem, :data) == C.Cptr{C.Cconst{UInt8}}
+        @test hdb_fieldtype(F.HDataField, :field_name) == C.Carray{Cchar, 32}
+        @test hdb_fieldtype(F.HDataType, :fields) == C.Carray{F.HDataField, 512}
+        @test hdb_fieldtype(F.HCodeInfo, :type_items_nums) == C.Carray{Int32, 64}
+        @test hdb_fieldtype(F.HDataFrame, :data) == C.Cptr{C.Cptr{C.Cconst{UInt8}}}
+        @test hdb_fieldtype(F.HCalcParams, :in_item_data) == C.Cptr{C.Cconst{UInt8}}
+        @test hdb_fieldtype(F.HCalcParams, :out_item_data) == C.Cptr{UInt8}
+        @test fieldnames(F.HDataFrame) == (:rows_num, :symbol_idxes, :trading_days, :local_times,
+            :time_point_seqs, :data, :field_types, :fields_num)
+        @test fieldnames(F.HCalcParams) == (:date, :time, :trading_day, :timestamp, :unit_id,
+            :in_item_id, :out_item_id, :in_item_data, :out_item_data, :inner_data)
+    end
+
+    @testset "constructors & Cptr interop" begin
+        x = F.HDataItem()
+        @test x.index == 0 && x.type_id == 0 && x.microsecond == 0
+
+        y = F.HDataItem(symbol = "SH.600000", index = 7, trading_day = 20260812,
+                        local_time = Int64(1700000000000), time_point_seq_no = 2,
+                        type_id = Int16(3), microsecond = Int16(456))
+        @test y.index == 7 && y.trading_day == 20260812 && y.type_id == 3 && y.microsecond == 456
+        @test startswith(String(y.symbol), "SH.600000")
+
+        fr = F.HDataFrame(rows_num = 3, fields_num = 1)
+        @test fr.rows_num == 3 && fr.fields_num == 1
+        cp = F.HCalcParams(date = 20260812, out_item_id = 5)
+        @test cp.date == 20260812 && cp.out_item_id == 5 && cp.in_item_id == 0
+        @test sizeof(F.HCodeInfo()) == 296
+        @test sizeof(F.HDataField()) == 48
+        @test sizeof(F.HDataType()) == 24616
+        @test sizeof(F.HFunctionInfo()) == 12
+
+        buf = zeros(UInt8, sizeof(F.HDataItem))
+        GC.@preserve buf begin
+            p = C.Cptr{F.HDataItem}(pointer(buf))
+            unsafe_store!(p, y)
+            z = unsafe_load(p)
+            @test z.index == 7 && z.type_id == 3 && z.microsecond == 456
+        end
     end
 
     @testset "enums" begin
@@ -73,7 +121,6 @@ const F = load_hdb_section()
         @test F.type_tuple[Int(F.HFieldType_DoubleArray)+1] == Float64
         @test F.type_tuple[Int(F.HFieldType_Binary)+1] == UInt8
         @test F.ctype_tuple[Int(F.HFieldType_Binary)+1] == "uint8_t"
-        # Julia 类型尺寸与 C 类型名一致
         csize = Dict("char"=>1, "int16_t"=>2, "uint16_t"=>2, "int32_t"=>4, "uint32_t"=>4,
                      "int64_t"=>8, "uint64_t"=>8, "float"=>4, "double"=>8, "uint8_t"=>1)
         @test all(sizeof(T) == csize[c] for (T, c) in zip(F.type_tuple, F.ctype_tuple))
@@ -95,7 +142,7 @@ const F = load_hdb_section()
         @test F.HDB_MAX_FIELDNAME_SIZE == F.HDB_MAX_FIELDNANE_SIZE == 32
     end
 
-    @testset "pack(1) helpers" begin
+    @testset "pack(1) offset helpers (compat)" begin
         @test F.HDATAFRAME_SIZE == 56
         @test [v[1] for v in F.HDATAFRAME_LAYOUT] == [0, 4, 12, 20, 28, 36, 44, 52]
         @test F.HCALCPARAMS_SIZE == 52
