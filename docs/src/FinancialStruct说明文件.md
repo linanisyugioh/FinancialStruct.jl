@@ -635,10 +635,10 @@ end
 | account_type | int16_t | 用户资金账户类型 |
 | date | int32_t | 订单创建日期 YYYYMMDD |
 | trade_seqno | int32_t | 交易序号（批次号） |
-| order_status | int16_t | 订单状态（OrderStatus） |
-| order_type | int16_t | 订单类型（OrderType） |
-| side | int16_t | 买/卖（OrderSide） |
-| credit_type | int16_t | 信用类型（CreditType） |
+| order_status | int16_t（枚举：OrderStatus） | 订单状态（OrderStatus） |
+| order_type | int16_t（枚举：OrderType） | 订单类型（OrderType） |
+| side | int16_t（枚举：OrderSide） | 买/卖（OrderSide） |
+| credit_type | int16_t（枚举：CreditType） | 信用类型（CreditType） |
 | volume | int32_t | 订单数量 |
 | price | uint64_t | 订单委托价（扩大10000倍） |
 | filled_volume | int32_t | 累计已完成数量 |
@@ -650,7 +650,7 @@ end
 | create_time | int64_t | 订单创建时间（微秒） |
 | update_time | int64_t | 订单更新时间（微秒） |
 | finish_time | int64_t | 订单完成时间（微秒） |
-| cancel_flag | int16_t | 撤单标识（CancelFlag） |
+| cancel_flag | int16_t（枚举：CancelFlag） | 撤单标识（CancelFlag） |
 | cancel_volume | int32_t | 撤单量 |
 | cancel_cnt | int32_t | 撤单次数 |
 | order_fee | int64_t | 费用（扩大10000倍） |
@@ -674,11 +674,11 @@ end
 | order_id | char[32] | 后台系统生成的内部订单id（接口返回时填上） |
 | cl_order_id | char[32] | 订单的客户方id |
 | symbol | char[32] | 交易标的 |
-| order_type | int16_t | 订单类型 |
-| side | int16_t | 买/卖 |
+| order_type | int16_t（枚举：OrderType） | 订单类型 |
+| side | int16_t（枚举：OrderSide） | 买/卖 |
 | volume | int32_t | 订单数量 |
 | price | uint64_t | 订单委托价（限价单使用，扩大10000倍） |
-| hedge_flag | int16_t | 期货投机/套利/套保标志 |
+| hedge_flag | int16_t（枚举：HedgeFlag） | 期货投机/套利/套保标志 |
 | ext_info | char[128] | 扩展信息（key1=v1&key2=v2，支持comb_id、plate） |
 
 ### FuOrderReq — 期货批量下单订单请求类型
@@ -692,11 +692,11 @@ end
 | orig_order_id | char[32] | 后台系统生成的订单id |
 | cl_order_id | char[32] | 订单的客户方id |
 | symbol | char[32] | 交易标的 |
-| order_type | int16_t | 订单类型 |
-| side | int16_t | 买/卖 |
+| order_type | int16_t（枚举：OrderType） | 订单类型 |
+| side | int16_t（枚举：OrderSide） | 买/卖 |
 | volume | int32_t | 订单数量 |
 | price | uint64_t | 订单委托价（扩大10000倍） |
-| hedge_flag | int16_t | 期货投机/套利/套保标志 |
+| hedge_flag | int16_t（枚举：HedgeFlag） | 期货投机/套利/套保标志 |
 | ext_info | char[128] | 扩展信息 |
 
 ### Trade — 成交数据类型
@@ -712,8 +712,8 @@ end
 | account_type | int16_t | 资金账户类型 |
 | date | int32_t | 成交日期 YYYYMMDD |
 | trade_seqno | int32_t | 交易序号 |
-| side | int16_t | 买/卖（OrderSide） |
-| order_type | int16_t | 订单类型 |
+| side | int16_t（枚举：OrderSide） | 买/卖（OrderSide） |
+| order_type | int16_t（枚举：OrderType） | 订单类型 |
 | exec_type | int16_t | 成交回报类型 |
 | exec_id | char[32] | 成交回报编号 |
 | volume | int32_t | 成交数量 |
@@ -737,10 +737,10 @@ end
 |---|---|---|
 | action_id | char[32] | 框架生成的内部组合申请id（接口返回时填上） |
 | symbol | char[32] | 组合合约，格式为"市场.组合合约ID" |
-| comb_direction | int16_t | 组合方向（参考 CombDirection 定义） |
-| side | int16_t | 买/卖方向（OrderSide） |
+| comb_direction | int16_t（枚举：CombDirection） | 组合方向（参考 CombDirection 定义） |
+| side | int16_t（枚举：OrderSide） | 买/卖方向（OrderSide） |
 | volume | int32_t | 组合手数 |
-| hedge_flag | int16_t | 投机/套保/套利（HedgeFlag） |
+| hedge_flag | int16_t（枚举：HedgeFlag） | 投机/套保/套利（HedgeFlag） |
 | ext_info | char[128] | 扩展信息（key1=v1&key2=v2，预留） |
 
 ### CombAction — 组合申请回报
@@ -755,10 +755,10 @@ end
 | symbol | char[32] | 组合合约，格式为"市场.组合合约ID" |
 | account_id | char[64] | 用户资金账户id |
 | account_type | int16_t | 用户资金账户类型 |
-| comb_direction | int16_t | 组合方向（参考 CombDirection 定义） |
-| side | int16_t | 买/卖方向（OrderSide） |
+| comb_direction | int16_t（枚举：CombDirection） | 组合方向（参考 CombDirection 定义） |
+| side | int16_t（枚举：OrderSide） | 买/卖方向（OrderSide） |
 | volume | int32_t | 组合手数 |
-| action_status | int16_t | 组合申请状态（参考 CombActionStatus 定义） |
+| action_status | int16_t（枚举：CombActionStatus） | 组合申请状态（参考 CombActionStatus 定义） |
 | err_code | int32_t | 0=成功/受理，非0=错误回报 |
 | err_msg | char[128] | 错误信息 |
 | date | int32_t | 日期 YYYYMMDD |
@@ -774,7 +774,7 @@ end
 | account_id | char[64] | 用户资金账户id |
 | account_type | int16_t | 资金账户类型 |
 | symbol | char[32] | 持仓标的 |
-| side | int16_t | 持仓方向（PositionSide） |
+| side | int16_t（枚举：PositionSide） | 持仓方向（PositionSide） |
 | volume | int32_t | 总仓量 |
 | avail_volume | int32_t | 可用仓量 |
 | frozen_volume | int32_t | 冻结仓量 |
@@ -869,7 +869,7 @@ end
 | 字段 | 类型 | 含义 |
 |---|---|---|
 | account_id | char[32] | 交易账号 |
-| account_type | int16_t | 账号类型 |
+| account_type | int16_t（枚举：AccountType） | 账号类型 |
 | symbol | char[32] | 交易标的 |
 | name | char[32] | 证券名称 |
 | order_id | char[32] | 系统订单id |
@@ -918,7 +918,7 @@ end
 | product | char[32] | 品种（期货/期权特有） |
 | market | int32_t | 市场/交易所 |
 | cl_order_id | char[32] | 客户自定义order_id |
-| side | int32_t | 买卖方向（OrderSide） |
+| side | int32_t（枚举：OrderSide） | 买卖方向（OrderSide） |
 | volume | int32_t | 成交数量（手） |
 | price | int64_t | 成交价格（扩大10000倍，含滑点） |
 | filled_turnover | int64_t | 合约价值（扩大10000倍） |
@@ -1142,7 +1142,7 @@ end
 | account_type | int32_t | 资金账户类型 |
 | order_id | char[64] | 组合委托ID |
 | code | char[32] | 组合合约代码 |
-| side | int32_t | 组合方向（1=多头/2=空头） |
+| side | int32_t（枚举：PositionSide） | 组合方向（1=多头/2=空头） |
 | position_unit_id_a | int64_t | 第一腿 ID |
 | position_unit_id_b | int64_t | 第二腿 ID |
 | margin | int64_t | 组合优惠保证金（扩大10000倍） |
@@ -1684,10 +1684,10 @@ req = FinancialStruct.cCtpReqUserLogin(
 | 字段 | 类型 | 含义 |
 |---|---|---|
 | field_name | Carray{32, Cchar} | 字段名 |
-| field_type | Cint | 字段类型（参见 `HFieldType` 枚举） |
-| field_op | Cint | 字段编码操作（参见 `HFieldEncodeOp`） |
+| field_type | Cint（枚举：HFieldType） | 字段类型（参见 `HFieldType` 枚举） |
+| field_op | Cint（枚举：HFieldEncodeOp） | 字段编码操作（参见 `HFieldEncodeOp`） |
 | field_size | Cint | 字段大小 |
-| field_flags | Cint | 字段标志（参见 `HFieldFlag`） |
+| field_flags | Cint（枚举：HFieldFlag） | 字段标志（参见 `HFieldFlag`） |
 
 ### HDataType — HDB数据类型定义（24616 字节）
 
@@ -1751,6 +1751,8 @@ item.microsecond   # 345
 
 
 ## 枚举与错误码
+
+> 所有枚举成员的取值与含义、以及各结构体字段对应的枚举，见自动生成的 [枚举值说明](枚举值说明.md) 页（由 `scripts/gen_enum_docs.jl` 根据 `deps/include/*.h` 生成）。下方为概要列表。
 
 模块内还定义了以下枚举（详见 [src/FinancialStruct.jl:80-85](../../src/FinancialStruct.jl#L80-L85)）：
 

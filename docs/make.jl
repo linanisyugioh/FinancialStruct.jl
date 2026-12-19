@@ -13,7 +13,8 @@ makedocs(;
         assets=String[],
     ),
     pages=[
-        "Home" => "index.md",
+        "Home" => "FinancialStruct说明文件.md",
+        "枚举值说明" => "枚举值说明.md",
     ],
 )
 

@@ -503,6 +503,9 @@ const hdb_id_t = UInt64                  # hdb_types.h: typedef uint64_t hdb_id_
 @enum HCalcStage HCalcStage_Init = 0 HCalcStage_Open = 1 HCalcStage_Close = 2 HCalcStage_ExecUpdate = 3 HCalcStage_ExecTimer = 4 HCalcStage_Deinit = 5
 @enum HCalcRetCode HCalcRet_OK = 0 HCalcRet_Output = 1
 
+# 为上面手写的 @enum 挂 docstring（成员含义来自 deps/include/*.h 注释；由 scripts/gen_enum_docs.jl 自动生成）
+include(joinpath(MODULE_ROOT, "enum_docs.jl"))
+
 #/*
 # * 数据字段类型定义。
 #  HFieldType_Char = 0,                /// 字符类型，长度1字节

@@ -183,4 +183,18 @@ hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T)
             @test reinterpret(Int32, buf[25:28])[1] == 5
         end
     end
+
+    @testset "enum docstrings" begin
+        meta = Base.Docs.meta(F)
+        enums = (:HRetCode, :HFileAccFlag, :HFieldType, :HFieldEncodeOp, :HFieldFlag,
+                 :HClientCreateFileOption, :HClientReadTaskOption, :HRingFlushMode,
+                 :HRingReadStartMode, :HRingReadLossPolicy, :HClientReadItemsFlag,
+                 :HCalcStage, :HCalcRetCode)
+        for nm in enums
+            @test haskey(meta, Base.Docs.Binding(F, nm))
+        end
+        docstr = string(meta[Base.Docs.Binding(F, :HRetCode)])
+        @test occursin("HRetCode_Continue = -17", docstr)
+        @test occursin("读取内存文件时暂时没有更多的数据可以读取", docstr)
+    end
 end
