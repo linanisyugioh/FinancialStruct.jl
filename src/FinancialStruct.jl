@@ -475,22 +475,32 @@ const cCtpSyncDeltaIndexPrice              = bitstype(c"struct CThostFtdcSyncDel
 const cCtpSyncDeltaEWarrantOffset          = bitstype(c"struct CThostFtdcSyncDeltaEWarrantOffsetField")
 
 
-@enum HRetCode HRetCode_OK = 0 HRetCode_NotFound = -1 HRetCode_Corruption = -2 HRetCode_NotSupported = -3 HRetCode_InvalidArgument = -4 HRetCode_IOError = -5 HRetCode_Incomplete = -6 HRetCode_Full = -8 HRetCode_NotEnoughMemory = -9 HRetCode_EOF = -10 HRetCode_InvalidTime = -11 HRetCode_NetTimeout = -12 HRetCode_ConnError = -13 HRetCode_AuthError = -14 HRetCode_NetIOError = -15 HRetCode_ExceedLimit = -16
-@enum HFileAccFlag HFileAcc_ReadOnly = 0 HFileAcc_ReadWrite HFileAcc_GenerateIndexFile
-@enum HFieldType HFieldType_Char = 0 HFieldType_Short HFieldType_UShort HFieldType_Int HFieldType_UInt HFieldType_Long HFieldType_ULong HFieldType_Float HFieldType_Double HFieldType_CharArray HFieldType_ZeroTermCharArray HFieldType_SpaceTermCharArray HFieldType_IntArray HFieldType_ZeroTermIntArray HFieldType_UIntArray HFieldType_ZeroTermUIntArray HFieldType_LongArray HFieldType_ZeroTermLongArray HFieldType_ULongArray HFieldType_ZeroTermULongArray
+# ===========================================================================
+# HDB 枚举 / 常量 / 元信息结构体（对齐 HDB_SDK 20260812.1.0：hdb_types.h / hdb_client.h）
+# ===========================================================================
+const HDB_SDK_VERSION = "20260812.1.0"   # SDK 发布包版本（manifest.json）
+const HDB_VERSION_MAJOR = 3              # 头文件编译期版本宏
+const HDB_VERSION_MINOR = 0
+const HDB_VERSION_PATCH = 1
+const HDB_VERSION_STR = "3.0.1"
+const hdb_id_t = UInt64                  # hdb_types.h: typedef uint64_t hdb_id_t
+
+# 注意：-7 / -18 / -19 在头文件中未定义
+@enum HRetCode HRetCode_OK = 0 HRetCode_NotFound = -1 HRetCode_Corruption = -2 HRetCode_NotSupported = -3 HRetCode_InvalidArgument = -4 HRetCode_IOError = -5 HRetCode_Incomplete = -6 HRetCode_Full = -8 HRetCode_NotEnoughMemory = -9 HRetCode_EOF = -10 HRetCode_InvalidTime = -11 HRetCode_NetTimeout = -12 HRetCode_ConnError = -13 HRetCode_AuthError = -14 HRetCode_NetIOError = -15 HRetCode_ExceedLimit = -16 HRetCode_Continue = -17 HRetCode_ConfigError = -20 HRetCode_ItemNotExist = -21 HRetCode_Busy = -22
+# 20260812.1.0 起已移除 HFileAcc_GenerateIndexFile
+@enum HFileAccFlag HFileAcc_ReadOnly = 0 HFileAcc_ReadWrite = 1
+@enum HFieldType HFieldType_Char = 0 HFieldType_Short HFieldType_UShort HFieldType_Int HFieldType_UInt HFieldType_Long HFieldType_ULong HFieldType_Float HFieldType_Double HFieldType_CharArray HFieldType_ZeroTermCharArray HFieldType_SpaceTermCharArray HFieldType_IntArray HFieldType_ZeroTermIntArray HFieldType_UIntArray HFieldType_ZeroTermUIntArray HFieldType_LongArray HFieldType_ZeroTermLongArray HFieldType_ULongArray HFieldType_ZeroTermULongArray HFieldType_ShortArray = 20 HFieldType_ZeroTermShortArray HFieldType_UShortArray HFieldType_ZeroTermUShortArray HFieldType_DoubleArray HFieldType_Binary
 @enum HFieldEncodeOp HFieldEncodeOp_Raw = 0 HFieldEncodeOp_ValueCompress HFieldEncodeOp_ValueIncCompress
 @enum HFieldFlag HFieldFlag_Optional = 1
 @enum HClientCreateFileOption HClientCF_FailOnExist = 0 HClientCF_ClearCurrData HClientCF_AppendData
-
-for file in ["bar.jl", "baseinfo.jl", "fundmentals.jl", "hkdata.jl", "marketdata.jl", "staticinfo.jl"]
-    file_path = joinpath(MODULE_ROOT, "struct", file)
-    if isfile(file_path)
-        include(file_path)
-        println("HDB $file included successfully.")
-    else
-        @warn "HDB struct file $file not found at $file_path"
-    end
-end
+@enum HClientReadTaskOption HClientRT_Normal = 0 HClientRT_Latest = 1
+@enum HRingFlushMode HRingFlush_None = 0 HRingFlush_BeforeOverwrite = 1
+@enum HRingReadStartMode HRingRead_FromOldest = 0 HRingRead_FromNext = 1 HRingRead_FromSeq = 2
+@enum HRingReadLossPolicy HRingLoss_Skip = 0 HRingLoss_Error = 1
+# HClientReadItemsFlag 定义在 hdb_client.h（不在 hdb_types.h）
+@enum HClientReadItemsFlag HClientReadItems_Default = 0 HClientReadItems_NoWait = 1
+@enum HCalcStage HCalcStage_Init = 0 HCalcStage_Open = 1 HCalcStage_Close = 2 HCalcStage_ExecUpdate = 3 HCalcStage_ExecTimer = 4 HCalcStage_Deinit = 5
+@enum HCalcRetCode HCalcRet_OK = 0 HCalcRet_Output = 1
 
 #/*
 # * 数据字段类型定义。
@@ -514,55 +524,172 @@ end
 #  HFieldType_ZeroTermLongArray,       /// 以0结尾的长整数数组
 #  HFieldType_ULongArray,              /// 无符号长整数数组
 #  HFieldType_ZeroTermULongArray,      /// 以0结尾的无符号长整数数组
+#  HFieldType_ShortArray = 20,         /// 短整数数组
+#  HFieldType_ZeroTermShortArray,      /// 以0结尾的短整数数组
+#  HFieldType_UShortArray,             /// 无符号短整数数组
+#  HFieldType_ZeroTermUShortArray,     /// 以0结尾的无符号短整数数组
+#  HFieldType_DoubleArray,             /// 双精度浮点数数组
+#  HFieldType_Binary,                  /// 二进制数据（按字节）
 #*/
-#type_tuple与ctype_tuple均与HFieldType中的类型一一对应
+#type_tuple与ctype_tuple均与HFieldType(0..25)一一对应，索引为 Int(HFieldType)+1
 
-const type_tuple = (Cchar, Int16, UInt16, Int32, UInt32, Int64, UInt64, Float32, Float64, 
-Cchar, Cchar, Cchar, Int32, Int32, UInt32, UInt32, Int64, Int64, UInt64, UInt64)
+const type_tuple = (Cchar, Int16, UInt16, Int32, UInt32, Int64, UInt64, Float32, Float64,
+    Cchar, Cchar, Cchar, Int32, Int32, UInt32, UInt32, Int64, Int64, UInt64, UInt64,
+    Int16, Int16, UInt16, UInt16, Float64, UInt8)
 
 const ctype_tuple = ("char", "int16_t", "uint16_t", "int32_t", "uint32_t", "int64_t", "uint64_t", "float", "double",
- "char", "char", "char", "int32_t", "int32_t", "uint32_t", "uint32_t", "int64_t", "int64_t", "uint64_t", "uint64_t")
+    "char", "char", "char", "int32_t", "int32_t", "uint32_t", "uint32_t", "int64_t", "int64_t", "uint64_t", "uint64_t",
+    "int16_t", "int16_t", "uint16_t", "uint16_t", "double", "uint8_t")
 
 const HDB_MAX_FILE_TYPE_NUM = 64
 const HDB_MAX_DATA_FIELD_NUM = 512
-const HDB_MAX_DATA_OPT_FIELD_NUM = 63
+const HDB_MAX_DATA_OPT_FIELD_NUM = 62
 const HDB_MAX_SYMBOL_SIZE = 24
-const HDB_MAX_TYPENANE_SIZE = 32
-const HDB_MAX_FIELDNANE_SIZE = 32
+const HDB_MAX_TYPENAME_SIZE = 32
+const HDB_MAX_FIELDNAME_SIZE = 32
+const HDB_MAX_TYPENANE_SIZE = HDB_MAX_TYPENAME_SIZE    # 旧拼写，兼容保留
+const HDB_MAX_FIELDNANE_SIZE = HDB_MAX_FIELDNAME_SIZE  # 旧拼写，兼容保留
 const HDB_MAX_ITEMDATA_SIZE = 64 * 1024
 const HDB_MAX_CLIENT_FILE_READ_SIZE = 250 * 1024
- 
+const HDB_MAX_CLIENT_FILE_WRITE_SIZE = 250 * 1024
+
+# 以下结构体在 64 位下自然对齐与 pack(1) 布局一致，可直接 unsafe_load / Ref / ccall
+# HDataField 48 字节
 struct HDataField
-  field_name::NTuple{HDB_MAX_FIELDNANE_SIZE, Cchar}
+  field_name::NTuple{HDB_MAX_FIELDNAME_SIZE, Cchar}
   field_type::Cint
   field_op::Cint
   field_size::Cint
   field_flags::Cint
 end
 
+# HDataType 24616 字节
 struct HDataType
-  type::NTuple{HDB_MAX_TYPENANE_SIZE, Cchar}
+  type::NTuple{HDB_MAX_TYPENAME_SIZE, Cchar}
   field_count::Cint
   fields::NTuple{HDB_MAX_DATA_FIELD_NUM, HDataField}
   data_size::Cint
 end
 
+# HDataItem 56 字节（20260812.1.0：type_id 由 int32 改为 int16，新增 int16 microsecond）
 struct HDataItem
   symbol::NTuple{HDB_MAX_SYMBOL_SIZE, Cchar}
   index::Cint
   trading_day::Cint
   local_time::Int64
   time_point_seq_no::Cint
-  type_id::Cint           
+  type_id::Int16
+  microsecond::Int16
   data::Ptr{UInt8}
 end
 
+# HCodeInfo 296 字节
 struct HCodeInfo
   symbol::NTuple{HDB_MAX_SYMBOL_SIZE,Cchar}
   index::Cint
   total_items_num::Cint
   type_items_nums::NTuple{HDB_MAX_FILE_TYPE_NUM,Cint}
   data::Ptr{UInt8}
+end
+
+# HFunctionInfo 12 字节（新增）
+struct HFunctionInfo
+  in_type_id::Cint
+  out_type_id::Cint
+  inner_data_size::Cint
+end
+
+#----------------------------------------------------------------------------
+# HDataFrame / HCalcParams：pack(1) 布局下指针字段不在 8 字节边界，
+# 与 Julia 自然对齐不一致，**不能**定义为普通 struct 后直接 unsafe_load / Ref / 传给 ccall。
+# 这里提供 pack(1) 字节偏移表 + 按偏移读写的辅助函数（Base.unsafe_load/unsafe_store!
+# 以 1 字节对齐访问，未对齐地址安全）。p 为指向 C 侧结构体首字节的指针，
+# 或 Vector{UInt8}(undef, HDATAFRAME_SIZE) 等字节缓冲的 pointer（注意 GC.@preserve）。
+#----------------------------------------------------------------------------
+
+# 字段名 => (偏移, 类型)
+const HDATAFRAME_LAYOUT = (
+  rows_num        = (0,  Cint),
+  symbol_idxes    = (4,  Ptr{Cint}),
+  trading_days    = (12, Ptr{Cint}),
+  local_times     = (20, Ptr{Int64}),
+  time_point_seqs = (28, Ptr{Cint}),
+  data            = (36, Ptr{Ptr{UInt8}}),
+  field_types     = (44, Ptr{Cint}),
+  fields_num      = (52, Cint),
+)
+const HDATAFRAME_SIZE = 56
+
+const HCALCPARAMS_LAYOUT = (
+  date          = (0,  Cint),
+  time          = (4,  Cint),
+  trading_day   = (8,  Cint),
+  timestamp     = (12, Cint),
+  unit_id       = (16, Cint),
+  in_item_id    = (20, Cint),
+  out_item_id   = (24, Cint),
+  in_item_data  = (28, Ptr{UInt8}),
+  out_item_data = (36, Ptr{UInt8}),
+  inner_data    = (44, Ptr{UInt8}),
+)
+const HCALCPARAMS_SIZE = 52
+
+"""
+    hdb_packed_get(layout, p, field::Symbol)
+
+按 pack(1) 偏移读取一个字段，例如 `hdb_packed_get(HDATAFRAME_LAYOUT, p, :rows_num)`。
+"""
+@inline function hdb_packed_get(layout::NamedTuple, p::Ptr, field::Symbol)
+  off, T = getfield(layout, field)
+  return unsafe_load(Ptr{T}(p + off))
+end
+
+"""
+    hdb_packed_set!(layout, p, field::Symbol, v)
+
+按 pack(1) 偏移写入一个字段，例如 `hdb_packed_set!(HCALCPARAMS_LAYOUT, p, :out_item_id, 3)`。
+"""
+@inline function hdb_packed_set!(layout::NamedTuple, p::Ptr, field::Symbol, v)
+  off, T = getfield(layout, field)
+  unsafe_store!(Ptr{T}(p + off), convert(T, v))
+  return nothing
+end
+
+"""
+    hdb_packed_load(layout, p) -> NamedTuple
+
+一次性读出全部字段为 NamedTuple（只读快照）。
+"""
+function hdb_packed_load(layout::NamedTuple, p::Ptr)
+  ks = keys(layout)
+  return NamedTuple{ks}(map(k -> hdb_packed_get(layout, p, k), ks))
+end
+
+"""
+    hdb_packed_store!(layout, p, nt::NamedTuple)
+
+把 nt 中出现的字段按偏移写入 p（未出现的字段保持原值）。
+"""
+function hdb_packed_store!(layout::NamedTuple, p::Ptr, nt::NamedTuple)
+  for k in keys(nt)
+    hdb_packed_set!(layout, p, k, nt[k])
+  end
+  return nothing
+end
+
+hdataframe_load(p::Ptr) = hdb_packed_load(HDATAFRAME_LAYOUT, p)
+hdataframe_store!(p::Ptr, nt::NamedTuple) = hdb_packed_store!(HDATAFRAME_LAYOUT, p, nt)
+hcalcparams_load(p::Ptr) = hdb_packed_load(HCALCPARAMS_LAYOUT, p)
+hcalcparams_store!(p::Ptr, nt::NamedTuple) = hdb_packed_store!(HCALCPARAMS_LAYOUT, p, nt)
+
+for file in ["bar.jl", "baseinfo.jl", "fundmentals.jl", "hkdata.jl", "marketdata.jl", "staticinfo.jl"]
+    file_path = joinpath(MODULE_ROOT, "struct", file)
+    if isfile(file_path)
+        include(file_path)
+        println("HDB $file included successfully.")
+    else
+        @warn "HDB struct file $file not found at $file_path"
+    end
 end
 
 end
