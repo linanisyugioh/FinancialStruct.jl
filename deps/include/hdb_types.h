@@ -338,31 +338,8 @@ typedef struct t_HCalcParams {
   uint8_t* inner_data;          /// 内部辅助计算数据
 } HCalcParams;
 
-/**
- * 用户自定义计算函数。
- *
- * @param engine    计算引擎句柄
- * @param params    计算输入参数
- * @param stage     计算阶段 (enum HCalcStage)
- * @param user_data 用户自定义数据
- */
-typedef int (*HCalcFunction)(hdb_id_t engine, const HCalcParams* params,
-                             int stage, void* user_data);
-
-/**
- * 设置计算结果输出回调函数。
- * 须在创建计算分组之前设置才起作用。
- *
- * @param engine        计算引擎句柄
- * @param group_id      计算分组id
- * @param trading_day   交易日
- * @param timestamp     在该交易日有效时间区间内经过的毫秒数
- * @param item_id       输出数据条目ID
- * @param user_data     用户自定义数据
- */
-typedef void (*HCalcOutputCallback)(hdb_id_t engine, int group_id,
-                                    int trading_day, int timestamp, int item_id,
-                                    void* user_data);
+/* 注：此处原 SDK 头文件中的 HCalcFunction / HCalcOutputCallback 函数指针 typedef
+ * 已移除——本包只提供结构体/枚举/常量，不提供 HDB 函数接口。 */
 
 #pragma pack(pop)
 

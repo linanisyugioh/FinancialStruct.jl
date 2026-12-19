@@ -142,32 +142,36 @@ hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T)
         @test F.HDB_MAX_FIELDNAME_SIZE == F.HDB_MAX_FIELDNANE_SIZE == 32
     end
 
-    @testset "pack(1) offset helpers (compat)" begin
-        @test F.HDATAFRAME_SIZE == 56
-        @test [v[1] for v in F.HDATAFRAME_LAYOUT] == [0, 4, 12, 20, 28, 36, 44, 52]
-        @test F.HCALCPARAMS_SIZE == 52
-        @test [v[1] for v in F.HCALCPARAMS_LAYOUT] == [0, 4, 8, 12, 16, 20, 24, 28, 36, 44]
-
-        buf = zeros(UInt8, F.HDATAFRAME_SIZE); xs = Int64[1, 2]
-        GC.@preserve buf xs begin
-            p = pointer(buf)
-            F.hdataframe_store!(p, (rows_num = 7, local_times = pointer(xs), fields_num = 3))
-            nt = F.hdataframe_load(p)
-            @test nt.rows_num == 7 && nt.fields_num == 3 && nt.local_times == pointer(xs)
-            @test nt.symbol_idxes == C_NULL
-            @test reinterpret(Int32, buf[53:56])[1] == 3
-            @test reinterpret(UInt64, buf[21:28])[1] == UInt64(pointer(xs))
+    @testset "Cptr round-trip (HDataItem / HDataFrame / HCalcParams)" begin
+        item = F.HDataItem(index = 7, type_id = Int16(3), microsecond = Int16(456))
+        buf = zeros(UInt8, sizeof(F.HDataItem))
+        GC.@preserve buf begin
+            p = C.Cptr{F.HDataItem}(pointer(buf))
+            unsafe_store!(p, item)
+            z = unsafe_load(p)
+            @test z.index == 7 && z.type_id == 3 && z.microsecond == 456
         end
 
-        cb = zeros(UInt8, F.HCALCPARAMS_SIZE)
-        GC.@preserve cb begin
-            p = pointer(cb)
-            F.hcalcparams_store!(p, (date = 20260812, out_item_id = 5, inner_data = Ptr{UInt8}(UInt64(0x1234))))
-            @test reinterpret(Int32, cb[1:4])[1] == 20260812
-            @test reinterpret(Int32, cb[25:28])[1] == 5
-            @test reinterpret(UInt64, cb[45:52])[1] == 0x1234
-            @test F.hcalcparams_load(p).out_item_id == 5
-            @test F.hdb_packed_get(F.HCALCPARAMS_LAYOUT, p, :inner_data) == Ptr{UInt8}(UInt64(0x1234))
+        fr = F.HDataFrame(rows_num = 3, fields_num = 1)
+        buf = zeros(UInt8, sizeof(F.HDataFrame))
+        GC.@preserve buf begin
+            p = C.Cptr{F.HDataFrame}(pointer(buf))
+            unsafe_store!(p, fr)
+            z = unsafe_load(p)
+            @test z.rows_num == 3 && z.fields_num == 1
+            @test reinterpret(Int32, buf[1:4])[1] == 3
+            @test reinterpret(Int32, buf[53:56])[1] == 1
+        end
+
+        cp = F.HCalcParams(date = 20260812, out_item_id = 5)
+        buf = zeros(UInt8, sizeof(F.HCalcParams))
+        GC.@preserve buf begin
+            p = C.Cptr{F.HCalcParams}(pointer(buf))
+            unsafe_store!(p, cp)
+            z = unsafe_load(p)
+            @test z.date == 20260812 && z.out_item_id == 5
+            @test reinterpret(Int32, buf[1:4])[1] == 20260812
+            @test reinterpret(Int32, buf[25:28])[1] == 5
         end
     end
 end

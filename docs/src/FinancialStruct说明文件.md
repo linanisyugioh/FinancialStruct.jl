@@ -101,7 +101,7 @@ end
 | `cCtp<Name>` | CTP 接口结构体的 bitstype 别名；从 `CThostFtdc<Name>Field` 去掉 `CThostFtdc` 前缀与 `Field` 后缀生成 | `cCtpInputOrder`、`cCtpOrder`、`cCtpTrade`、`cCtpDepthMarketData` |
 | `<Name>` (HDB) | HDB 二进制存储用的紧凑结构（`#pragma pack(push,1)`）；变量绑定到 `c"struct t_<Name>_HDB"` | `SecurityKdata`、`SHProductInfo`、`SZStock` |
 | `<集合名>` | 同一类别 HDB 结构的 tuple，便于批量遍历或注册 | `bar`、`baseinfo`、`marketdata` |
-| `H<Name>` | HDB 通用元信息结构（由 CBinding 解析 `hdb_types.h` 生成，支持零参/关键字构造） | `HDataField`、`HDataType`、`HDataItem`、`HCodeInfo`、`HFunctionInfo`、`HDataFrame`、`HCalcParams`（另保留按偏移读写的兼容辅助 `HDATAFRAME_LAYOUT` / `HCALCPARAMS_LAYOUT` 等） |
+| `H<Name>` | HDB 通用元信息结构（由 CBinding 解析 `hdb_types.h` 生成，支持零参/关键字构造） | `HDataField`、`HDataType`、`HDataItem`、`HCodeInfo`、`HFunctionInfo`、`HDataFrame`、`HCalcParams` |
 | `<Enum>_<Member>` | 枚举常量；可通过 `Int(枚举值)` 取整数值 | `OrderStatus_Filled`、`HRetCode_OK`、`HedgeFlag_Hedge` |
 
 ### 字段访问技巧
@@ -1749,22 +1749,6 @@ item.microsecond   # 345
 
 > 同样由 CBinding 生成，可 `HCalcParams(date = 20260812, out_item_id = 5)` 构造。
 
-### pack(1) 偏移辅助（兼容保留）
-
-以下按原始字节指针读写的辅助函数保留供 HDB.jl 等下游沿用（对 CBinding 结构体也可直接用 `CBinding.Cptr{T}(p)` + `unsafe_load`/`unsafe_store!`）：
-
-| 函数/常量 | 说明 |
-|---|---|
-| `HDATAFRAME_SIZE=56`、`HDATAFRAME_LAYOUT` | `HDataFrame` 尺寸与 `字段名 => (偏移, 类型)` 表 |
-| `HCALCPARAMS_SIZE=52`、`HCALCPARAMS_LAYOUT` | `HCalcParams` 尺寸与偏移表 |
-| `hdb_packed_get(layout, p, :field)` | 按偏移读一个字段 |
-| `hdb_packed_set!(layout, p, :field, v)` | 按偏移写一个字段（自动 `convert`） |
-| `hdb_packed_load(layout, p)` | 读全部字段为 NamedTuple |
-| `hdb_packed_store!(layout, p, nt)` | 把 NamedTuple 中出现的字段写入（其余保持原值） |
-| `hdataframe_load(p)` / `hdataframe_store!(p, nt)` | `HDataFrame` 的 NamedTuple 读写封装 |
-| `hcalcparams_load(p)` / `hcalcparams_store!(p, nt)` | `HCalcParams` 的 NamedTuple 读写封装 |
-
----
 
 ## 枚举与错误码
 
