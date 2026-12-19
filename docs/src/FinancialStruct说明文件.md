@@ -1673,7 +1673,7 @@ req = FinancialStruct.cCtpReqUserLogin(
 >
 > 对齐 HDB_SDK **20260812.1.0**（`const HDB_SDK_VERSION = "20260812.1.0"`，manifest.json 的 git_commit `acd15d2e`）；头文件编译期版本宏为 3.0.1（`HDB_VERSION_MAJOR=3`、`HDB_VERSION_MINOR=0`、`HDB_VERSION_PATCH=1`、`HDB_VERSION_STR="3.0.1"`）。`const hdb_id_t = UInt64`（hdb_types.h `typedef uint64_t hdb_id_t`）。
 >
-> 以下结构体全部由 CBinding 从 `hdb_types.h` 自动生成（`const HDataField = c"struct t_HDataField"` 等），布局（含 `#pragma pack(1)` 的 `HDataFrame`/`HCalcParams`）由 clang 计算，与 C 完全一致；支持 `T()` 零参构造、`T(; field = val)` 关键字构造、`obj.field` 访问。字段类型中 `char[N]` 为 `Carray{Cchar,N}`，指针为 `Cptr{...}`（带 const 限定）。与 C 指针互操作可用 `CBinding.Cptr{T}(p)` 配合 `unsafe_load` / `unsafe_store!`。
+> 以下结构体全部由 CBinding 从 `hdb_types.h` 自动生成（`const HDataField = bitstype(c"struct t_HDataField")` 等，与 `cOrder = bitstype(c"Order")` 写法一致，均为 `isbitstype=true` 的具体类型；注意 `c"struct t_X"` 本身是其抽象父类型，需经 `bitstype(...)` 取具体类型），布局（含 `#pragma pack(1)` 的 `HDataFrame`/`HCalcParams`）由 clang 计算，与 C 完全一致；支持 `T()` 零参构造、`T(; field = val)` 关键字构造、`obj.field` 访问。字段类型中 `char[N]` 为 `Carray{Cchar,N}`，指针为 `Cptr{...}`（带 const 限定）。与 C 指针互操作可用 `Ptr{T}(p)` / `CBinding.Cptr{T}(p)` 配合 `unsafe_load` / `unsafe_store!`。
 >
 > 本包只提供结构体/枚举/常量，不提供 HDB 的函数（回调 typedef 等按需自行在调用侧声明）。
 >

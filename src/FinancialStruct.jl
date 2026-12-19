@@ -558,13 +558,13 @@ const HDB_MAX_CLIENT_FILE_WRITE_SIZE = 250 * 1024
 # CBinding 使用 clang 的布局信息，pack(1) 布局（含未对齐指针字段的 HDataFrame/HCalcParams）
 # 自动正确；支持零参构造 T()、关键字构造 T(; field = val)、getproperty 访问字段。
 # 字段类型：char[N] -> Carray{Cchar,N}，指针 -> Cptr{...}（含 const 限定）。
-const HDataField    = c"struct t_HDataField"     # 48 字节
-const HDataType     = c"struct t_HDataType"      # 24616 字节
-const HDataItem     = c"struct t_HDataItem"      # 56 字节（type_id::Int16, microsecond::Int16）
-const HCodeInfo     = c"struct t_HCodeInfo"      # 296 字节
-const HFunctionInfo = c"struct t_HFunctionInfo"  # 12 字节
-const HDataFrame    = c"struct t_HDataFrame"     # 56 字节（pack(1)）
-const HCalcParams   = c"struct t_HCalcParams"    # 52 字节（pack(1)）
+const HDataField    = bitstype(c"struct t_HDataField")     # 48 字节
+const HDataType     = bitstype(c"struct t_HDataType")      # 24616 字节
+const HDataItem     = bitstype(c"struct t_HDataItem")      # 56 字节（type_id::Int16, microsecond::Int16）
+const HCodeInfo     = bitstype(c"struct t_HCodeInfo")      # 296 字节
+const HFunctionInfo = bitstype(c"struct t_HFunctionInfo")  # 12 字节
+const HDataFrame    = bitstype(c"struct t_HDataFrame")     # 56 字节（pack(1)）
+const HCalcParams   = bitstype(c"struct t_HCalcParams")    # 52 字节（pack(1)）
 
 for file in ["bar.jl", "baseinfo.jl", "fundmentals.jl", "hkdata.jl", "marketdata.jl", "staticinfo.jl"]
     file_path = joinpath(MODULE_ROOT, "struct", file)

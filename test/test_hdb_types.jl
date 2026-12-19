@@ -24,7 +24,12 @@ end
 hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T))]
 
 @testset "HDB_SDK $(F.HDB_SDK_VERSION)" begin
-    @testset "structs (CBinding c\"struct t_*\")" begin
+    @testset "structs (CBinding bitstype(c\"struct t_*\"))" begin
+        for nm in (:HDataField, :HDataType, :HDataItem, :HCodeInfo,
+                   :HFunctionInfo, :HDataFrame, :HCalcParams)
+            @test isbitstype(getfield(F, nm))
+            @test C.bitstype(getfield(F, nm)) === getfield(F, nm)
+        end
         @test sizeof(F.HDataField) == 48
         @test sizeof(F.HDataType) == 24616
         @test sizeof(F.HDataItem) == 56
@@ -48,7 +53,7 @@ hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T)
         @test hdb_fieldtype(F.HDataItem, :symbol) == C.Carray{Cchar, 24}
         @test hdb_fieldtype(F.HDataItem, :data) == C.Cptr{C.Cconst{UInt8}}
         @test hdb_fieldtype(F.HDataField, :field_name) == C.Carray{Cchar, 32}
-        @test hdb_fieldtype(F.HDataType, :fields) == C.Carray{F.HDataField, 512}
+        @test hdb_fieldtype(F.HDataType, :fields) == C.Carray{supertype(F.HDataField), 512}
         @test hdb_fieldtype(F.HCodeInfo, :type_items_nums) == C.Carray{Int32, 64}
         @test hdb_fieldtype(F.HDataFrame, :data) == C.Cptr{C.Cptr{C.Cconst{UInt8}}}
         @test hdb_fieldtype(F.HCalcParams, :in_item_data) == C.Cptr{C.Cconst{UInt8}}
@@ -142,10 +147,14 @@ hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T)
         @test F.HDB_MAX_FIELDNAME_SIZE == F.HDB_MAX_FIELDNANE_SIZE == 32
     end
 
-    @testset "Cptr round-trip (HDataItem / HDataFrame / HCalcParams)" begin
+    @testset "Cptr / Ptr round-trip (HDataItem / HDataFrame / HCalcParams)" begin
         item = F.HDataItem(index = 7, type_id = Int16(3), microsecond = Int16(456))
         buf = zeros(UInt8, sizeof(F.HDataItem))
         GC.@preserve buf begin
+            # 裸 Ptr 也可用（isbits 类型）
+            unsafe_store!(Ptr{F.HDataItem}(pointer(buf)), item)
+            pz = unsafe_load(Ptr{F.HDataItem}(pointer(buf)))
+            @test pz.index == 7 && pz.type_id == 3 && pz.microsecond == 456
             p = C.Cptr{F.HDataItem}(pointer(buf))
             unsafe_store!(p, item)
             z = unsafe_load(p)
