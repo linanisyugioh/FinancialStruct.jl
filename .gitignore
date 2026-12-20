@@ -9,3 +9,8 @@
 project-memory/runtime/
 project-memory/wiki/wiki-index.json
 .deps/
+
+# 本地工具 / 备份文件，不入库
+.qoder/
+SKILL.md
+deps/include/*.bak
