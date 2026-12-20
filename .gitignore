@@ -8,3 +8,4 @@
 # project-dev runtime state — 每次运行都不同，不入库
 project-memory/runtime/
 project-memory/wiki/wiki-index.json
+.deps/
