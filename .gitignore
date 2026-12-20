@@ -13,4 +13,5 @@ project-memory/wiki/wiki-index.json
 # 本地工具 / 备份文件，不入库
 .qoder/
 SKILL.md
+_build_pkg.jl
 deps/include/*.bak
