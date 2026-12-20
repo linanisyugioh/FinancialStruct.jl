@@ -477,33 +477,18 @@ const cCtpSyncDeltaEWarrantOffset          = bitstype(c"struct CThostFtdcSyncDel
 
 
 # ===========================================================================
-# HDB 枚举 / 常量 / 元信息结构体（对齐 HDB_SDK 20260812.1.0：hdb_types.h / hdb_client.h）
+# 头文件常量 / 枚举 / 标量 typedef 的 Julia 名字
 # ===========================================================================
-const HDB_SDK_VERSION = "20260812.1.0"   # SDK 发布包版本（manifest.json）
-const HDB_VERSION_MAJOR = 3              # 头文件编译期版本宏
-const HDB_VERSION_MINOR = 0
-const HDB_VERSION_PATCH = 1
-const HDB_VERSION_STR = "3.0.1"
-const hdb_id_t = UInt64                  # hdb_types.h: typedef uint64_t hdb_id_t
+# 由 scripts/gen_constants.jl 根据 deps/include/*.h 自动生成：const X = c"X"
+# （值直接取自 CBinding 解析结果，头文件更新后重跑脚本即可，无需手工同步字面值）
+include(joinpath(MODULE_ROOT, "constants.jl"))
 
-# 注意：-7 / -18 / -19 在头文件中未定义
-@enum HRetCode HRetCode_OK = 0 HRetCode_NotFound = -1 HRetCode_Corruption = -2 HRetCode_NotSupported = -3 HRetCode_InvalidArgument = -4 HRetCode_IOError = -5 HRetCode_Incomplete = -6 HRetCode_Full = -8 HRetCode_NotEnoughMemory = -9 HRetCode_EOF = -10 HRetCode_InvalidTime = -11 HRetCode_NetTimeout = -12 HRetCode_ConnError = -13 HRetCode_AuthError = -14 HRetCode_NetIOError = -15 HRetCode_ExceedLimit = -16 HRetCode_Continue = -17 HRetCode_ConfigError = -20 HRetCode_ItemNotExist = -21 HRetCode_Busy = -22
-# 20260812.1.0 起已移除 HFileAcc_GenerateIndexFile
-@enum HFileAccFlag HFileAcc_ReadOnly = 0 HFileAcc_ReadWrite = 1
-@enum HFieldType HFieldType_Char = 0 HFieldType_Short HFieldType_UShort HFieldType_Int HFieldType_UInt HFieldType_Long HFieldType_ULong HFieldType_Float HFieldType_Double HFieldType_CharArray HFieldType_ZeroTermCharArray HFieldType_SpaceTermCharArray HFieldType_IntArray HFieldType_ZeroTermIntArray HFieldType_UIntArray HFieldType_ZeroTermUIntArray HFieldType_LongArray HFieldType_ZeroTermLongArray HFieldType_ULongArray HFieldType_ZeroTermULongArray HFieldType_ShortArray = 20 HFieldType_ZeroTermShortArray HFieldType_UShortArray HFieldType_ZeroTermUShortArray HFieldType_DoubleArray HFieldType_Binary
-@enum HFieldEncodeOp HFieldEncodeOp_Raw = 0 HFieldEncodeOp_ValueCompress HFieldEncodeOp_ValueIncCompress
-@enum HFieldFlag HFieldFlag_Optional = 1
-@enum HClientCreateFileOption HClientCF_FailOnExist = 0 HClientCF_ClearCurrData HClientCF_AppendData
-@enum HClientReadTaskOption HClientRT_Normal = 0 HClientRT_Latest = 1
-@enum HRingFlushMode HRingFlush_None = 0 HRingFlush_BeforeOverwrite = 1
-@enum HRingReadStartMode HRingRead_FromOldest = 0 HRingRead_FromNext = 1 HRingRead_FromSeq = 2
-@enum HRingReadLossPolicy HRingLoss_Skip = 0 HRingLoss_Error = 1
-# HClientReadItemsFlag 定义在 hdb_client.h（不在 hdb_types.h）
-@enum HClientReadItemsFlag HClientReadItems_Default = 0 HClientReadItems_NoWait = 1
-@enum HCalcStage HCalcStage_Init = 0 HCalcStage_Open = 1 HCalcStage_Close = 2 HCalcStage_ExecUpdate = 3 HCalcStage_ExecTimer = 4 HCalcStage_Deinit = 5
-@enum HCalcRetCode HCalcRet_OK = 0 HCalcRet_Output = 1
+# ===========================================================================
+# HDB 常量 / 元信息结构体（对齐 HDB_SDK 20260812.1.0：hdb_types.h / hdb_client.h）
+# ===========================================================================
+const HDB_SDK_VERSION = "20260812.1.0"   # SDK 发布包版本（manifest.json，头文件中没有）
 
-# 为上面手写的 @enum 挂 docstring（成员含义来自 deps/include/*.h 注释；由 scripts/gen_enum_docs.jl 自动生成）
+# 枚举 / 常量的 docstring（成员含义来自 deps/include/*.h 注释；由 scripts/gen_enum_docs.jl 自动生成）
 include(joinpath(MODULE_ROOT, "enum_docs.jl"))
 
 #/*
@@ -545,17 +530,9 @@ const ctype_tuple = ("char", "int16_t", "uint16_t", "int32_t", "uint32_t", "int6
     "char", "char", "char", "int32_t", "int32_t", "uint32_t", "uint32_t", "int64_t", "int64_t", "uint64_t", "uint64_t",
     "int16_t", "int16_t", "uint16_t", "uint16_t", "double", "uint8_t")
 
-const HDB_MAX_FILE_TYPE_NUM = 64
-const HDB_MAX_DATA_FIELD_NUM = 512
-const HDB_MAX_DATA_OPT_FIELD_NUM = 62
-const HDB_MAX_SYMBOL_SIZE = 24
-const HDB_MAX_TYPENAME_SIZE = 32
-const HDB_MAX_FIELDNAME_SIZE = 32
+# HDB_MAX_* 常量由 constants.jl 从 hdb_types.h 生成；以下为旧拼写兼容别名（头文件中没有）
 const HDB_MAX_TYPENANE_SIZE = HDB_MAX_TYPENAME_SIZE    # 旧拼写，兼容保留
 const HDB_MAX_FIELDNANE_SIZE = HDB_MAX_FIELDNAME_SIZE  # 旧拼写，兼容保留
-const HDB_MAX_ITEMDATA_SIZE = 64 * 1024
-const HDB_MAX_CLIENT_FILE_READ_SIZE = 250 * 1024
-const HDB_MAX_CLIENT_FILE_WRITE_SIZE = 250 * 1024
 
 # 结构体：直接由 CBinding 解析 deps/include/hdb_types.h 生成（与 md_def.h 等一致）。
 # CBinding 使用 clang 的布局信息，pack(1) 布局（含未对齐指针字段的 HDataFrame/HCalcParams）

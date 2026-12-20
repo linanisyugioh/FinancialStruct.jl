@@ -19,9 +19,10 @@ Documentation for [FinancialStruct](https://github.com/linanisyugioh/FinancialSt
 模块加载时会自动：
 
 1. 解析 [deps/include/](../../deps/include/) 下的 C 头文件（`md_def.h`、`trade_def.h`、`om_data_types.h`、`tb_lib_def.h`、`hdb_types.h`，以及上期 CTP 的 `ThostFtdcUserApiDataType.h` / `ThostFtdcUserApiStruct.h`）；
+   - 头文件中的常量会自动生成 Julia 名字（`src/constants.jl`，由 `scripts/gen_constants.jl` 生成）：`#define` 宏常量、`enum` 类型（`const OrderStatus = c"enum OrderStatus"`）与枚举成员（`const OrderStatus_New = c"OrderStatus_New"`）、标量/数组 `typedef`（如 `const hdb_id_t = c"hdb_id_t"`）都直接引用 CBinding 绑定，值来自头文件本身，无需手工同步（`HDB_MAX_*`、`LEN_*`、`MARKET_*`、`THOST_FTDC_*` 等均在此文件）；头文件更新后执行 `julia scripts/gen_constants.jl` 重新生成；
 2. 调用 `include("struct/*.jl")` 加载所有 HDB 二进制存储结构定义；
 3. 为每个结构体创建对应的 Julia bitstype 别名（前缀 `c`，如 `cOrder`、`cTrade`、`cSecurityTickData`；CTP 结构体使用 `cCtp*` 前缀，如 `cCtpInputOrder`）；
-4. 定义 `HRetCode`、`HFieldType`、`HFieldEncodeOp`、`HFieldFlag`、`HClientCreateFileOption`、`HClientReadTaskOption`、`HRingFlushMode`、`HRingReadStartMode`、`HRingReadLossPolicy`、`HClientReadItemsFlag`、`HCalcStage`、`HCalcRetCode` 等 Julia 端 `@enum`；其余 C 枚举（`OrderStatus`、`OrderSide`、`MarketId` 等）会自动生成 `FinancialStruct.OrderStatus` 类型别名和 `FinancialStruct.OrderStatus_New` 成员常量别名（并带 docstring，`?FinancialStruct.OrderStatus` 可查看全部取值含义）；原 `c"OrderStatus_New"` 字符串宏或整数字面量写法仍然可用。
+4. 为枚举/常量挂 docstring（`src/enum_docs.jl`，由 `scripts/gen_enum_docs.jl` 生成，成员含义来自头文件注释；`?FinancialStruct.HRetCode`、`?FinancialStruct.OrderStatus`、`?FinancialStruct.OrderStatus_New` 可查看取值含义）。原 `c"OrderStatus_New"` 字符串宏或整数字面量写法仍然可用。
 
 ### 安装
 
@@ -1679,7 +1680,7 @@ req = FinancialStruct.cCtpReqUserLogin(
 >
 > 本包只提供结构体/枚举/常量，不提供 HDB 的函数（回调 typedef 等按需自行在调用侧声明）。
 >
-> 相关常量：`HDB_MAX_FILE_TYPE_NUM=64`、`HDB_MAX_DATA_FIELD_NUM=512`、`HDB_MAX_DATA_OPT_FIELD_NUM=62`、`HDB_MAX_SYMBOL_SIZE=24`、`HDB_MAX_TYPENAME_SIZE=32`（新名）、`HDB_MAX_FIELDNAME_SIZE=32`（新名）、`HDB_MAX_TYPENANE_SIZE` / `HDB_MAX_FIELDNANE_SIZE`（旧拼写兼容别名，值同 32）、`HDB_MAX_ITEMDATA_SIZE=64*1024`、`HDB_MAX_CLIENT_FILE_READ_SIZE=250*1024`、`HDB_MAX_CLIENT_FILE_WRITE_SIZE=250*1024`
+> 相关常量（全部由 `src/constants.jl` 从 `hdb_types.h` 生成，值取自 CBinding 绑定）：`HDB_VERSION_MAJOR` / `HDB_VERSION_MINOR` / `HDB_VERSION_PATCH` / `HDB_VERSION_STR`、`HDB_MAX_FILE_TYPE_NUM=64`、`HDB_MAX_DATA_FIELD_NUM=512`、`HDB_MAX_DATA_OPT_FIELD_NUM=62`、`HDB_MAX_SYMBOL_SIZE=24`、`HDB_MAX_TYPENAME_SIZE=32`、`HDB_MAX_FIELDNAME_SIZE=32`、`HDB_MAX_ITEMDATA_SIZE=64*1024`、`HDB_MAX_CLIENT_FILE_READ_SIZE=250*1024`、`HDB_MAX_CLIENT_FILE_WRITE_SIZE=250*1024`；`hdb_id_t = c"hdb_id_t"`（`UInt64`）。另保留两个头文件中没有的旧拼写兼容别名：`HDB_MAX_TYPENANE_SIZE` / `HDB_MAX_FIELDNANE_SIZE`（值同 32）。
 
 ### HDataField — HDB字段定义（48 字节）
 
@@ -1756,7 +1757,7 @@ item.microsecond   # 345
 
 > 所有枚举成员的取值与含义、以及各结构体字段对应的枚举，见自动生成的 [枚举值说明](枚举值说明.md) 页（由 `scripts/gen_enum_docs.jl` 根据 `deps/include/*.h` 生成）。下方为概要列表。
 >
-> 手写 `@enum`（HDB 枚举）和由 CBinding 解析的 C 枚举（`OrderStatus`、`OrderSide`、`MarketId` 等）都已在 `src/enum_docs.jl` 中生成 docstring 与别名：REPL 中可用 `?FinancialStruct.HRetCode`、`?FinancialStruct.OrderStatus`、`?FinancialStruct.OrderStatus_New` 查看取值含义。
+> 手写的 `@enum` 已移除，所有枚举均为 CBinding 解析 `deps/include/*.h` 得到的 C 枚举；`src/constants.jl` 提供 `FinancialStruct.HRetCode`、`FinancialStruct.HRetCode_OK`、`FinancialStruct.OrderStatus`、`FinancialStruct.OrderStatus_New` 等名字（`const X = c"X"`，`HClientReadItemsFlag` 因定义在未 vendored 的 hdb_client.h 而手工声明），`src/enum_docs.jl` 提供 docstring；REPL 中可用 `?FinancialStruct.HRetCode`、`?FinancialStruct.OrderStatus`、`?FinancialStruct.OrderStatus_New` 查看取值含义。
 
 模块内还定义了以下枚举（详见 [src/FinancialStruct.jl:80-85](../../src/FinancialStruct.jl#L80-L85)）：
 

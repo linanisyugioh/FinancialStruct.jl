@@ -365,44 +365,37 @@ end
 function gen_enum_docstrings(enums::Vector{EnumDef}, manual_names::Vector{String})
     io = IOBuffer()
     println(io, "# 由 scripts/gen_enum_docs.jl 自动生成，请勿手工编辑。")
-    println(io, "# 枚举 docstring：手写 @enum 直接挂 docstring；CBinding 生成的 C 枚举补类型/成员别名并挂 docstring。")
-    println(io, "# 成员含义来自 deps/include/*.h 注释。")
+    println(io, "# 仅为枚举类型及成员挂 docstring；对应的 Julia 名字（const X = c\"X\"）由 scripts/gen_constants.jl")
+    println(io, "# 生成在 src/constants.jl 中。成员含义来自 deps/include/*.h 注释。")
     println(io)
     for e in enums
-        manual = e.name in manual_names
         lines = String[]
         push!(lines, "    $(e.name)")
         push!(lines, "")
-        if !manual
-            push!(lines, "`const $(e.name) = c\"enum $(e.name)\"`（CBinding 生成的 C 枚举）")
-            push!(lines, "")
-        end
         if !isempty(e.desc)
             push!(lines, e.desc)
             push!(lines, "")
         end
+        push!(lines, "来源：`$(e.file)`")
+        push!(lines, "")
         for m in e.members
             val = string(m.value)
             d = isempty(m.desc) ? "" : "：$(m.desc)"
             push!(lines, "- `$(m.name) = $(val)`$(d)")
         end
         body = join(lines, "\n")
-        !manual && println(io, "const $(e.name) = c\"enum $(e.name)\"")
         println(io, "@doc \"\"\"")
         println(io, escape_docstring(body))
         println(io, "\"\"\" $(e.name)")
         println(io)
-        if !manual
-            for m in e.members
-                val = string(m.value)
-                d = isempty(m.desc) ? "" : "：$(m.desc)"
-                println(io, "const $(m.name) = c\"$(m.name)\"")
-                println(io, "@doc \"\"\"")
-                println(io, escape_docstring("`$(m.name) = $(val)`$(d)"))
-                println(io, "\"\"\" $(m.name)")
-            end
-            println(io)
+        for m in e.members
+            val = string(m.value)
+            d = isempty(m.desc) ? "" : "：$(m.desc)"
+            println(io, "@doc \"\"\"")
+            println(io, escape_docstring("`$(m.name) = $(val)`$(d)（$(e.name)）"))
+            println(io, "\"\"\" $(m.name)")
         end
+        println(io)
     end
     return String(take!(io))
 end
@@ -617,9 +610,8 @@ function main()
 
     manual = manual_enum_names()
     write(ENUM_JL, gen_enum_docstrings(enums, manual))
-    ndoc = count(e -> e.name in manual, enums)
-    println("generated ", relpath(ENUM_JL, REPO), " (", ndoc, " manual @enum docstrings, ",
-            length(enums) - ndoc, " CBinding enum aliases)")
+    println("generated ", relpath(ENUM_JL, REPO), " (", length(enums), " enum docstrings, ",
+            sum(length(e.members) for e in enums; init = 0), " member docstrings)")
 
     if isfile(CTP_TYPE_H)
         ctypes = parse_ctp_dict_types(CTP_TYPE_H)

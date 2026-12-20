@@ -210,4 +210,33 @@ hdb_fieldtype(T, name::Symbol) = fieldtypes(T)[findfirst(==(name), fieldnames(T)
         @test occursin("订单已报", string(meta[Base.Docs.Binding(F, :OrderStatus_New)]))
         @test occursin("期货、期权多头开仓", string(meta[Base.Docs.Binding(F, :OrderSide_Long_Open)]))
     end
+
+    @testset "constants.jl (const X = c\"X\" from all deps headers)" begin
+        # 宏常量
+        @test F.LEN_ID == 32
+        @test F.OM_LEN_ID == 64
+        @test F.MARKET_SH == "SH"
+        @test F.HDB_VERSION_MAJOR == 3
+        @test F.HDB_VERSION_STR == "3.0.1"
+        @test F.THOST_FTDC_D_Buy == '0'
+        @test F.THOST_FTDC_ICT_IDCard == '1'
+        # typedef
+        @test F.hdb_id_t === UInt64
+        @test F.TThostFtdcDirectionType === Int8
+        @test F.TThostFtdcPriceType === Float64
+        # enum 类型与成员
+        @test F.HRetCode <: C.Cenum
+        @test Int(F.HRetCode_OK) == 0
+        @test F.HFieldType_Binary == F.HFieldType(25)
+        @test F.THOST_TE_RESUME_TYPE isa Type
+        @test Int(F.THOST_TERT_NONE) == 3
+        # 手工补充的常量
+        @test F.TB_EXT_LEVELS == 10
+        @test Int(F.HClientReadItems_NoWait) == 1
+        # 生成的常量都不与手写名字冲突、无重复定义
+        src = read(joinpath(@__DIR__, "..", "src", "constants.jl"), String)
+        names_c = [String(m.captures[1]) for m in eachmatch(r"(?m)^const\s+([A-Za-z_]\w*)\s*=", src)]
+        @test length(names_c) == length(unique(names_c))
+        @test all(n -> isdefined(F, Symbol(n)), names_c)
+    end
 end
