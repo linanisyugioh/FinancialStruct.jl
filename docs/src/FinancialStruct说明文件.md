@@ -1208,6 +1208,8 @@ end
 ## CTP 接口结构体
 
 > 来源：[deps/include/ThostFtdcUserApiStruct.h](../../deps/include/ThostFtdcUserApiStruct.h)（结构定义）+ [ThostFtdcUserApiDataType.h](../../deps/include/ThostFtdcUserApiDataType.h)（字段类型 typedef）
+>
+> CTP 取值不使用 C `enum`，而是按 `TThostFtdc*Type` 分组的 `#define THOST_FTDC_*` 宏常量（字符型），且未在模块中生成 Julia 常量；全部取值含义及各 CTP 结构体字段对应的字典类型见 [CTP字典常量](CTP字典常量.md) 页（代码中可用 `c"THOST_FTDC_D_Buy"` 或字符字面量 `'0'`）。另 `ThostFtdcUserApiDataType.h` 中唯一的 C 枚举 `THOST_TE_RESUME_TYPE` 见 [枚举值说明](枚举值说明.md)。
 
 上期所 CTP 接口共定义 **386** 个 `CThostFtdc*Field` 结构体（用户登录、报单、查询、风控、结算、银期转账、行情、组合等全套）。模块**已为全部 386 个结构体自动生成 `cCtp*` 别名**——与上游头文件 1:1 对齐，无需手工增删，详见 [src/FinancialStruct.jl](../../src/FinancialStruct.jl)。
 

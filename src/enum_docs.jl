@@ -779,6 +779,35 @@ Ring读任务落后覆盖后的处理策略。
 - `HCalcRet_Output = 1`：输出数据
 """ HCalcRetCode
 
+const THOST_TE_RESUME_TYPE = c"enum THOST_TE_RESUME_TYPE"
+@doc """
+    THOST_TE_RESUME_TYPE
+
+`const THOST_TE_RESUME_TYPE = c"enum THOST_TE_RESUME_TYPE"`（CBinding 生成的 C 枚举）
+
+- `THOST_TERT_RESTART = 0`
+- `THOST_TERT_RESUME = 1`
+- `THOST_TERT_QUICK = 2`
+- `THOST_TERT_NONE = 3`
+""" THOST_TE_RESUME_TYPE
+
+const THOST_TERT_RESTART = c"THOST_TERT_RESTART"
+@doc """
+`THOST_TERT_RESTART = 0`
+""" THOST_TERT_RESTART
+const THOST_TERT_RESUME = c"THOST_TERT_RESUME"
+@doc """
+`THOST_TERT_RESUME = 1`
+""" THOST_TERT_RESUME
+const THOST_TERT_QUICK = c"THOST_TERT_QUICK"
+@doc """
+`THOST_TERT_QUICK = 2`
+""" THOST_TERT_QUICK
+const THOST_TERT_NONE = c"THOST_TERT_NONE"
+@doc """
+`THOST_TERT_NONE = 3`
+""" THOST_TERT_NONE
+
 @doc """
     HClientReadItemsFlag
 

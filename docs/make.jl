@@ -15,6 +15,7 @@ makedocs(;
     pages=[
         "Home" => "FinancialStruct说明文件.md",
         "枚举值说明" => "枚举值说明.md",
+        "CTP字典常量" => "CTP字典常量.md",
     ],
 )
 
